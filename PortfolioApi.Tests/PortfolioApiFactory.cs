@@ -11,7 +11,7 @@ public sealed class PortfolioApiFactory : WebApplicationFactory<Program>
         var testConnectionString = new ConfigurationBuilder()
             .AddUserSecrets<Program>()
             .Build()
-            .GetConnectionString("PortfolioTestDatabase");
+            .GetConnectionString("PortfolioTestDatabase");//connection string ophalen.testdatabaseverbinding
 
         if (string.IsNullOrWhiteSpace(testConnectionString))
         {
