@@ -14,6 +14,7 @@ public sealed class AuthController : ControllerBase
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
 
+//constructor voor de controller, waarin de usermanager en sign-in manager worden geinjecteerd.
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager)
@@ -22,22 +23,29 @@ public sealed class AuthController : ControllerBase
         _signInManager = signInManager;
     }
 
+    //aanmaken van een nieuw gebruikersaccount.
     [HttpPost("register")]
     public async Task<IActionResult> Register(
         [FromBody] RegisterRequest request)
     {
+        //email klaarzetten
         var email = request.Email.Trim();
 
+      //IdentityUser object
         var user = new IdentityUser
         {
             UserName = email,
             Email = email
         };
 
-        var createResult = await _userManager.CreateAsync(
-            user,
-            request.Password);
 
+
+        //gebruikersaccount opslaan
+        var createResult = await _userManager.CreateAsync(
+            user,request.Password);
+
+
+        //Registratiefouten afhandelen
         if (!createResult.Succeeded)
         {
             foreach (var error in createResult.Errors)
@@ -48,10 +56,13 @@ public sealed class AuthController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var roleResult = await _userManager.AddToRoleAsync(
-            user,
-            GuestRole);
 
+        //De Gast rol
+        var roleResult = await _userManager.AddToRoleAsync(
+            user,GuestRole);
+
+
+        //mislukte roltoekenning
         if (!roleResult.Succeeded)
         {
             await _userManager.DeleteAsync(user);
@@ -61,36 +72,52 @@ public sealed class AuthController : ControllerBase
                 statusCode: StatusCodes.Status500InternalServerError);
         }
 
+
+        //geslaagde registratie
         return StatusCode(
             StatusCodes.Status201Created,
             new { message = "Registratie geslaagd." });
     }
 
+
+    //Aanmelden 
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request)
     {
-        var email = request.Email.Trim();
+        //bestaande gebruiker zoeken
+        var email = request.Email.Trim();//Het emailadres voorbereiden
         var user = await _userManager.FindByEmailAsync(email);
 
+
+        //user controle
         if (user is null)
         {
             return InvalidLogin();
         }
 
+
+        //wachtwoord controleren en aanmelden
         var signInResult = await _signInManager.PasswordSignInAsync(
             user,
             request.Password,
             isPersistent: false,
             lockoutOnFailure: true);
 
+
+
+        //aanmeldresultaat controle
         if (!signInResult.Succeeded)
         {
             return InvalidLogin();
         }
 
+
+
+        //Geslaagde login
         return Ok(new { message = "Login geslaagd." });
     }
+
 
     private IActionResult InvalidLogin()
     {
