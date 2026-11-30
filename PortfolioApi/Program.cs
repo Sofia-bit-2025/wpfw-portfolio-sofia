@@ -5,25 +5,32 @@ using PortfolioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("PortfolioDatabase");
-
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException(
-        "Configureer ConnectionStrings:PortfolioDatabase via user secrets of een andere configuratiebron.");
-}
-
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddProblemDetails();
 
-builder.Services.AddDbContext<PortfolioDbContext>(options =>
-    options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<PortfolioDbContext>(
+    (serviceProvider, options) =>
+    {
+        var configuration = serviceProvider
+            .GetRequiredService<IConfiguration>();
 
-// dezelfde db-context voor gebruikers en rollen.
+        var connectionString = configuration
+            .GetConnectionString("PortfolioDatabase");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "Configureer ConnectionStrings:PortfolioDatabase via user secrets of een andere configuratiebron.");
+        }
+
+        options.UseSqlServer(connectionString);
+    });
+
+// identity configureren
 builder.Services
     .AddIdentity<IdentityUser, IdentityRole>()
-    .AddEntityFrameworkStores<PortfolioDbContext>()
+    .AddEntityFrameworkStores<PortfolioDbContext>()//ef core koppelen.
     .AddDefaultTokenProviders();
 
 // autorisatieregel voor de api.
@@ -32,6 +39,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>();
 
+//verbindig met de frontend
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("LocalFrontend", policy =>
@@ -71,3 +79,6 @@ app.MapControllers();
 await IdentitySeeder.SeedRolesAsync(app.Services);
 
 app.Run();
+public partial class Program
+{
+}
