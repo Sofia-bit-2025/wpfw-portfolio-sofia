@@ -1124,11 +1124,6 @@ textarea.form__input {
     padding-block: var(--space-2xl);
   }
 
-  /*
-   * De technische focus op home blijft bewust compacter.
-   * Door de hogere specificiteit overschrijft dit de
-   * algemene .section-regel hierboven.
-   */
   .hero + .section.section--muted {
     padding-block: var(--space-xl);
   }
