@@ -11,8 +11,10 @@ public static class IdentitySeeder
         var roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole>>();
 
+        // Benodigde rollen definiëren.
         string[] roles = ["Gast", "Editor", "Admin"];
 
+        // Controleren of rollen al bestaan.
         foreach (var role in roles)
         {
             if (await roleManager.RoleExistsAsync(role))
@@ -20,6 +22,7 @@ public static class IdentitySeeder
                 continue;
             }
 
+            // Ontbrekende rol aanmaken.
             var result = await roleManager.CreateAsync(new IdentityRole(role));
 
             if (!result.Succeeded)

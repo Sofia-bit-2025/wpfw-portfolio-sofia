@@ -9,6 +9,7 @@ builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddProblemDetails();
 
+// DbContext configureren voor SQL Server.
 builder.Services.AddDbContext<PortfolioDbContext>(
     (serviceProvider, options) =>
     {
@@ -27,13 +28,13 @@ builder.Services.AddDbContext<PortfolioDbContext>(
         options.UseSqlServer(connectionString);
     });
 
-// identity configureren
+// Identity configureren.
 builder.Services
     .AddIdentity<IdentityUser, IdentityRole>()
-    .AddEntityFrameworkStores<PortfolioDbContext>()//ef core koppelen.
+    .AddEntityFrameworkStores<PortfolioDbContext>()
     .AddDefaultTokenProviders();
 
-// autorisatieregel voor de api.
+// Autorisatie configureren.
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IProjectService, ProjectService>();

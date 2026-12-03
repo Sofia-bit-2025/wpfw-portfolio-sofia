@@ -9,12 +9,14 @@ namespace PortfolioApi.Controllers;
 [Route("api/auth")]
 public sealed class AuthController : ControllerBase
 {
+    // Standaardrol voor nieuwe gebruikers.
     private const string GuestRole = "Gast";
 
+    // Identity-services.
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
 
-//constructor voor de controller, waarin de usermanager en sign-in manager worden geinjecteerd.
+    // Constructor voor dependency injection van Identity-services.
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager)
