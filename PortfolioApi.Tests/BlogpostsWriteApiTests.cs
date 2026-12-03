@@ -30,9 +30,7 @@ public sealed class BlogpostsWriteApiTests
             .GetRequiredService<PortfolioDbContext>();
 
         // Testdatabase controleren
-        Assert.Equal(
-            "PortfolioDatabase_Test",
-            context.Database.GetDbConnection().Database);
+        Assert.True(context.Database.IsInMemory());
 
         _client = factory.CreateClient(
             new WebApplicationFactoryClientOptions
@@ -273,9 +271,7 @@ public sealed class BlogpostsWriteApiTests
             .GetRequiredService<PortfolioDbContext>();
 
         // Testdatabase controleren
-        Assert.Equal(
-            "PortfolioDatabase_Test",
-            context.Database.GetDbConnection().Database);
+        Assert.True(context.Database.IsInMemory());
 
         var blogposts = await context.Set<Blogpost>()
             .Where(b => content == null

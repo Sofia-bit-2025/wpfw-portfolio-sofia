@@ -36,7 +36,7 @@ public sealed class ProjectsApiTests : IClassFixture<PortfolioApiFactory>
 
     // Test 2 database isolatie
     [Fact]
-    public void DatabaseConnection_UsesTestDatabase()
+    public void DatabaseProvider_UsesInMemory()
     {
         // Arrange
         using var scope = _factory.Services.CreateScope();
@@ -45,11 +45,10 @@ public sealed class ProjectsApiTests : IClassFixture<PortfolioApiFactory>
             .GetRequiredService<PortfolioDbContext>();
 
         // Act
-        var actualDatabase = context.Database
-            .GetDbConnection().Database;
+        var isInMemory = context.Database.IsInMemory();
 
         // Assert
-        Assert.Equal("PortfolioDatabase_Test", actualDatabase);
+        Assert.True(isInMemory);
     }
 
     // Test 3 bestaand project ophalen
@@ -63,9 +62,7 @@ public sealed class ProjectsApiTests : IClassFixture<PortfolioApiFactory>
             .GetRequiredService<PortfolioDbContext>();
 
         // Veiligheidscontrole
-        Assert.Equal(
-            "PortfolioDatabase_Test",
-            context.Database.GetDbConnection().Database);
+        Assert.True(context.Database.IsInMemory());
 
         var project = new Project
         {

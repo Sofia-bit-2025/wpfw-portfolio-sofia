@@ -45,9 +45,7 @@ public sealed class BlogpostsApiTests : IClassFixture<PortfolioApiFactory>
             .GetRequiredService<PortfolioDbContext>();
 
         // Veiligheidscontrole
-        Assert.Equal(
-            "PortfolioDatabase_Test",
-            context.Database.GetDbConnection().Database);
+        Assert.True(context.Database.IsInMemory());
 
         var blogpost = new Blogpost
         {
