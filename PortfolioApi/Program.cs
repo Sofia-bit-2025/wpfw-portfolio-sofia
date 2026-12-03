@@ -34,6 +34,19 @@ builder.Services
     .AddEntityFrameworkStores<PortfolioDbContext>()
     .AddDefaultTokenProviders();
 
+// Authenticatiecookie configureren per omgeving.
+var securePolicy = builder.Environment.IsDevelopment()
+    || builder.Environment.IsEnvironment("Testing")
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = securePolicy;
+});
+
 // Autorisatie configureren.
 builder.Services.AddAuthorization();
 

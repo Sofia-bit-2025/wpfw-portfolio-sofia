@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 using System.Net;
 using System.Net.Http.Json;
@@ -131,9 +134,20 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
                 response.Headers.TryGetValues(
                     "Set-Cookie", out var cookies));
 
-            Assert.Contains(cookies!,
+            var authCookie = Assert.Single(
+                cookies!,
                 cookie => cookie.StartsWith(
                     ".AspNetCore.Identity.Application="));
+
+            // Cookiebeveiliging controleren.
+            Assert.Contains("; httponly", authCookie,
+                StringComparison.OrdinalIgnoreCase);
+
+            Assert.Contains("; samesite=lax", authCookie,
+                StringComparison.OrdinalIgnoreCase);
+
+            Assert.DoesNotContain("; secure", authCookie,
+                StringComparison.OrdinalIgnoreCase);
         }
         finally
         {
@@ -309,6 +323,95 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
         Assert.Equal(
             HttpStatusCode.Unauthorized,
             response.StatusCode);
+    }
+
+    // HTTPS-cookie controleren.
+    [Fact]
+    public async Task Login_HttpsRequest_ReturnsSecureCookie()
+    {
+        // Arrange
+        var email = $"test-{Guid.NewGuid():N}@example.com";
+
+        using var httpsClient = _factory.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://localhost"),
+                AllowAutoRedirect = false,
+                HandleCookies = true
+            });
+
+        try
+        {
+            await RegisterTestUserAsync(email);
+
+            var request = new LoginRequest
+            {
+                Email = email,
+                Password = TestPassword
+            };
+
+            // Act
+            var response = await httpsClient.PostAsJsonAsync(
+                "/api/auth/login", request);
+
+            // Assert
+            Assert.Equal(
+                HttpStatusCode.OK,
+                response.StatusCode);
+
+            Assert.True(
+                response.Headers.TryGetValues(
+                    "Set-Cookie", out var cookies));
+
+            var authCookie = Assert.Single(
+                cookies!,
+                cookie => cookie.StartsWith(
+                    ".AspNetCore.Identity.Application="));
+
+            Assert.Contains("; secure", authCookie,
+                StringComparison.OrdinalIgnoreCase);
+
+            Assert.Contains("; httponly", authCookie,
+                StringComparison.OrdinalIgnoreCase);
+
+            Assert.Contains("; samesite=lax", authCookie,
+                StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            await DeleteTestUserAsync(email);
+        }
+    }
+
+    // Cookieconfiguratie in productie controleren.
+    [Fact]
+    public void CookieConfiguration_Production_RequiresSecureCookie()
+    {
+        // Arrange
+        using var factory = new PortfolioApiFactory("Production");
+        using var scope = factory.Services.CreateScope();
+
+        var context = scope.ServiceProvider
+            .GetRequiredService<PortfolioDbContext>();
+
+        // Veiligheidscontrole.
+        Assert.True(context.Database.IsInMemory());
+
+        // Act
+        var options = scope.ServiceProvider
+            .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(IdentityConstants.ApplicationScheme);
+
+        // Assert
+        Assert.True(options.Cookie.HttpOnly);
+
+        Assert.Equal(
+            SameSiteMode.Lax,
+            options.Cookie.SameSite);
+
+        Assert.Equal(
+            CookieSecurePolicy.Always,
+            options.Cookie.SecurePolicy);
     }
 
     //  testgebruiker registreren

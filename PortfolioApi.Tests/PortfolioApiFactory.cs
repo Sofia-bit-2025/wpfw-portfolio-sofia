@@ -14,9 +14,20 @@ public sealed class PortfolioApiFactory : WebApplicationFactory<Program>
     private readonly string _databaseName =
         $"PortfolioTest_{Guid.NewGuid():N}";
 
+    private readonly string _environment;
+
+    public PortfolioApiFactory() : this("Testing")
+    {
+    }
+
+    internal PortfolioApiFactory(string environment)
+    {
+        _environment = environment;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(_environment);
 
         builder.ConfigureTestServices(services =>
         {
