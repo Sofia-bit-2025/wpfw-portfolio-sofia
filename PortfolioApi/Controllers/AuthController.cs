@@ -121,6 +121,15 @@ public sealed class AuthController : ControllerBase
     }
 
 
+    // Gebruiker afmelden.
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
+
+        return NoContent();
+    }
+
     private IActionResult InvalidLogin()
     {
         return Unauthorized(new

@@ -194,6 +194,60 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             response.StatusCode);
     }
 
+    // Test 6 gebruiker afmelden
+    [Fact]
+    public async Task Logout_AuthenticatedUser_ReturnsNoContent()
+    {
+        // Arrange
+        var email = $"test-{Guid.NewGuid():N}@example.com";
+
+        try
+        {
+            await RegisterTestUserAsync(email);
+
+            var request = new LoginRequest
+            {
+                Email = email,
+                Password = TestPassword
+            };
+
+            var loginResponse = await _client.PostAsJsonAsync(
+                "/api/auth/login", request);
+
+            Assert.Equal(
+                HttpStatusCode.OK,
+                loginResponse.StatusCode);
+
+            // Toegang voor Gast controleren.
+            var beforeLogout = await _client.DeleteAsync(
+                "/api/projects/1");
+
+            Assert.Equal(
+                HttpStatusCode.Forbidden,
+                beforeLogout.StatusCode);
+
+            // Act
+            var response = await _client.PostAsync(
+                "/api/auth/logout", null);
+
+            // Assert
+            Assert.Equal(
+                HttpStatusCode.NoContent,
+                response.StatusCode);
+
+            var afterLogout = await _client.DeleteAsync(
+                "/api/projects/1");
+
+            Assert.Equal(
+                HttpStatusCode.Unauthorized,
+                afterLogout.StatusCode);
+        }
+        finally
+        {
+            await DeleteTestUserAsync(email);
+        }
+    }
+
     //  testgebruiker registreren
     private async Task RegisterTestUserAsync(string email)
     {
