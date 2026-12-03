@@ -248,6 +248,69 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
         }
     }
 
+    // Test 7 actuele gebruiker en rollen ophalen
+    [Fact]
+    public async Task Me_AuthenticatedUser_ReturnsEmailAndRoles()
+    {
+        // Arrange
+        var email = $"test-{Guid.NewGuid():N}@example.com";
+
+        try
+        {
+            await RegisterTestUserAsync(email);
+
+            var request = new LoginRequest
+            {
+                Email = email,
+                Password = TestPassword
+            };
+
+            var loginResponse = await _client.PostAsJsonAsync(
+                "/api/auth/login", request);
+
+            Assert.Equal(
+                HttpStatusCode.OK,
+                loginResponse.StatusCode);
+
+            // Act
+            var response = await _client.GetAsync(
+                "/api/auth/me");
+
+            // Assert
+            Assert.Equal(
+                HttpStatusCode.OK,
+                response.StatusCode);
+
+            var user = await response.Content
+                .ReadFromJsonAsync<AuthResponse>();
+
+            Assert.NotNull(user);
+            Assert.Equal(email, user.Email);
+            Assert.Equal("Gast", Assert.Single(user.Roles));
+        }
+        finally
+        {
+            await DeleteTestUserAsync(email);
+        }
+    }
+
+    // Test 8 gebruikerssessie zonder login
+    [Fact]
+    public async Task Me_WithoutLogin_ReturnsUnauthorized()
+    {
+        // Arrange
+        // Geen gebruiker aangemeld.
+
+        // Act
+        var response = await _client.GetAsync(
+            "/api/auth/me");
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            response.StatusCode);
+    }
+
     //  testgebruiker registreren
     private async Task RegisterTestUserAsync(string email)
     {

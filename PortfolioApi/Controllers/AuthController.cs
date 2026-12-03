@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -128,6 +129,25 @@ public sealed class AuthController : ControllerBase
         await _signInManager.SignOutAsync();
 
         return NoContent();
+    }
+
+    // Actuele gebruiker en rollen ophalen.
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<ActionResult<AuthResponse>> Me()
+    {
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user is null || string.IsNullOrWhiteSpace(user.Email))
+        {
+            return Unauthorized();
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return Ok(new AuthResponse(
+            user.Email,
+            roles.ToArray()));
     }
 
     private IActionResult InvalidLogin()
