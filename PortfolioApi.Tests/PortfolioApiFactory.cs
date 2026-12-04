@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using PortfolioApi.Data;
 
 namespace PortfolioApi.Tests;
@@ -28,6 +29,14 @@ public sealed class PortfolioApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(_environment);
+
+        // EF Core logmeldingen beperken tot waarschuwingen en fouten.
+        builder.ConfigureLogging(logging =>
+        {
+            logging.AddFilter(
+                "Microsoft.EntityFrameworkCore",
+                LogLevel.Warning);
+        });
 
         builder.ConfigureTestServices(services =>
         {
