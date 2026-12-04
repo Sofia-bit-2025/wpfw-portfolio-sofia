@@ -29,7 +29,7 @@ public sealed class ProjectsWriteApiTests
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Testdatabase controleren
+        // Testdatabase controleren.
         Assert.True(context.Database.IsInMemory());
 
         _client = factory.CreateClient(
@@ -82,7 +82,7 @@ public sealed class ProjectsWriteApiTests
 
             var created = await createResponse.Content
                 .ReadFromJsonAsync<ProjectResponse>();
-            //controle van de database
+            // Database controleren.
             Assert.NotNull(created);
             Assert.True(created.Id > 0);
             Assert.Equal(title, created.Titel);
@@ -121,7 +121,7 @@ public sealed class ProjectsWriteApiTests
                     Content = JsonContent.Create(updateRequest)
                 });
 
-            // Assert204
+            // Assert 204
             Assert.Equal(
                 HttpStatusCode.NoContent,
                 updateResponse.StatusCode);
@@ -131,7 +131,7 @@ public sealed class ProjectsWriteApiTests
                 .AsNoTracking()
                 .SingleOrDefaultAsync(p => p.Id == created.Id);
 
-            //Controle van de gewijzigde gegevens
+            // Gewijzigde gegevens controleren.
             Assert.NotNull(updated);
             Assert.Equal("Afgerond", updated.Status);
             Assert.Equal(
@@ -171,7 +171,7 @@ public sealed class ProjectsWriteApiTests
 
 
 
-    //Validatie en negatieve tests
+    // Validatie en negatieve tests.
     // Ongeldige invoer testen
     [Fact]
     public async Task CreateProject_InvalidTitle_ReturnsBadRequest()
@@ -225,7 +225,7 @@ public sealed class ProjectsWriteApiTests
         }
     }
 
-    // Schrijfverzoek zonder geldig CSRF-token.
+    // Schrijfverzoek zonder geldig CSRF token.
     [Theory]
     [InlineData(null)]
     [InlineData("invalid-token")]
@@ -318,7 +318,7 @@ public sealed class ProjectsWriteApiTests
 
         Assert.NotNull(user);
 
-        // Gast rol verwijderen
+        // Gast rol verwijderen.
         var removeResult = await userManager.RemoveFromRoleAsync(
             user, "Gast");
 
@@ -364,7 +364,7 @@ public sealed class ProjectsWriteApiTests
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Testdatabase controleren
+        // Testdatabase controleren.
         Assert.True(context.Database.IsInMemory());
 
         var projects = await context.Set<Project>()
