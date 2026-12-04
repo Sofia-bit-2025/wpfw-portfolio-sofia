@@ -29,7 +29,7 @@ public sealed class BlogpostsWriteApiTests
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Testdatabase controleren
+        // Testdatabase controleren.
         Assert.True(context.Database.IsInMemory());
 
         _client = factory.CreateClient(
@@ -246,7 +246,7 @@ public sealed class BlogpostsWriteApiTests
 
         Assert.NotNull(user);
 
-        // Gast rol verwijderen
+        // Gast rol verwijderen.
         var removeResult = await userManager.RemoveFromRoleAsync(
             user, "Gast");
 
@@ -292,7 +292,7 @@ public sealed class BlogpostsWriteApiTests
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Testdatabase controleren
+        // Testdatabase controleren.
         Assert.True(context.Database.IsInMemory());
 
         var blogposts = await context.Set<Blogpost>()
