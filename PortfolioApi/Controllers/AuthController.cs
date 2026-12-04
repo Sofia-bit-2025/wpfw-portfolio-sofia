@@ -13,12 +13,12 @@ public sealed class AuthController : ControllerBase
     // Standaardrol voor nieuwe gebruikers.
     private const string GuestRole = "Gast";
 
-    // Identity-services.
+    // Identity services.
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly ILogger<AuthController> _logger;
 
-    // Constructor voor dependency injection van Identity-services.
+    // Constructor voor dependency injection van Identity services.
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
@@ -37,19 +37,16 @@ public sealed class AuthController : ControllerBase
         // E-mailadres voorbereiden.
         var email = request.Email.Trim();
 
-      // Identity-gebruiker aanmaken.
+        // Identity gebruiker aanmaken.
         var user = new IdentityUser
         {
             UserName = email,
             Email = email
         };
 
-
-
         // Gebruikersaccount opslaan.
         var createResult = await _userManager.CreateAsync(
-            user,request.Password);
-
+            user, request.Password);
 
         // Registratiefouten afhandelen.
         if (!createResult.Succeeded)
@@ -62,11 +59,9 @@ public sealed class AuthController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-
         // Standaardrol Gast toekennen.
         var roleResult = await _userManager.AddToRoleAsync(
-            user,GuestRole);
-
+            user, GuestRole);
 
         // Mislukte roltoekenning afhandelen.
         if (!roleResult.Succeeded)
@@ -90,13 +85,11 @@ public sealed class AuthController : ControllerBase
                 statusCode: StatusCodes.Status500InternalServerError);
         }
 
-
         // Registratie bevestigen.
         return StatusCode(
             StatusCodes.Status201Created,
             new { message = "Registratie geslaagd." });
     }
-
 
     // Gebruiker aanmelden.
     [HttpPost("login")]
@@ -104,16 +97,14 @@ public sealed class AuthController : ControllerBase
         [FromBody] LoginRequest request)
     {
         // Bestaande gebruiker zoeken.
-        var email = request.Email.Trim();//Het emailadres voorbereiden
+        var email = request.Email.Trim();
         var user = await _userManager.FindByEmailAsync(email);
-
 
         // Controleren of de gebruiker bestaat.
         if (user is null)
         {
             return InvalidLogin();
         }
-
 
         // Wachtwoord controleren en aanmelden.
         var signInResult = await _signInManager.PasswordSignInAsync(
@@ -122,20 +113,15 @@ public sealed class AuthController : ControllerBase
             isPersistent: false,
             lockoutOnFailure: true);
 
-
-
         // Aanmeldresultaat controleren.
         if (!signInResult.Succeeded)
         {
             return InvalidLogin();
         }
 
-
-
         // Geslaagde aanmelding bevestigen.
         return Ok(new { message = "Login geslaagd." });
     }
-
 
     // Gebruiker afmelden.
     [HttpPost("logout")]
