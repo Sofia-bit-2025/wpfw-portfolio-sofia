@@ -70,7 +70,7 @@ public sealed class SecurityApiTests
             StringComparison.OrdinalIgnoreCase);
     }
 
-    // Ontbrekend en ongeldig CSRF token testen.
+    // Ontbrekend en ongeldig CSR token testen.
     [Theory]
     [InlineData(null)]
     [InlineData("invalid-token")]
