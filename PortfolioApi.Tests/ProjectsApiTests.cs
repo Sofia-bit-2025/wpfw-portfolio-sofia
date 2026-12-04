@@ -20,7 +20,7 @@ public sealed class ProjectsApiTests : IClassFixture<PortfolioApiFactory>
         _client = factory.CreateClient();
     }
 
-    // Test 1 publieke GET route
+    // Publieke GET route testen.
     [Fact]
     public async Task GetProjects_WithoutLogin_ReturnsOk()
     {
@@ -34,7 +34,7 @@ public sealed class ProjectsApiTests : IClassFixture<PortfolioApiFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    // Test 2 database isolatie
+    // Database isolatie controleren.
     [Fact]
     public void DatabaseProvider_UsesInMemory()
     {
@@ -61,7 +61,7 @@ public sealed class ProjectsApiTests : IClassFixture<PortfolioApiFactory>
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Veiligheidscontrole
+        // Veiligheidscontrole.
         Assert.True(context.Database.IsInMemory());
 
         var project = new Project
