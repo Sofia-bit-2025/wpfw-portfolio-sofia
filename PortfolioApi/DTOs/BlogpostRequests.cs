@@ -1,9 +1,8 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace PortfolioApi.DTOs;
 
-public sealed class CreateBlogpostRequest : IValidatableObject
+public abstract class BlogpostRequestBase : IValidatableObject
 {
     [Required]
     [StringLength(150, MinimumLength = 2)]
@@ -44,3 +43,10 @@ public sealed class CreateBlogpostRequest : IValidatableObject
     }
 }
 
+public sealed class CreateBlogpostRequest : BlogpostRequestBase
+{
+}
+
+public sealed class UpdateBlogpostRequest : BlogpostRequestBase
+{
+}
