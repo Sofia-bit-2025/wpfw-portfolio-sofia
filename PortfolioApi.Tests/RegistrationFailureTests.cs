@@ -82,7 +82,7 @@ public sealed class RegistrationFailureTests
         }
     }
 
-    // Identity fouten  tijdens tests simuleren.
+    // Identity fouten tijdens tests simuleren.
     private sealed class FailingUserManager
         : UserManager<IdentityUser>
     {
