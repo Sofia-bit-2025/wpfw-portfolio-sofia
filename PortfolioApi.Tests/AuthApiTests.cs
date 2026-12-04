@@ -29,7 +29,7 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Veiligheidscontrole
+        // Veiligheidscontrole.
         Assert.True(context.Database.IsInMemory());
 
         _client = factory.CreateClient(
@@ -359,7 +359,7 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             response.StatusCode);
     }
 
-    // HTTPS-cookie controleren.
+    // HTTPS cookie controleren.
     [Fact]
     public async Task Login_HttpsRequest_ReturnsSecureCookie()
     {
@@ -452,7 +452,7 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             options.Cookie.SecurePolicy);
     }
 
-    //  testgebruiker registreren
+    // Testgebruiker registreren.
     private async Task RegisterTestUserAsync(string email)
     {
         var request = new RegisterRequest
@@ -473,7 +473,7 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             response.StatusCode);
     }
 
-    // testgebruiker opruimen
+    // Testgebruiker opruimen.
     private async Task DeleteTestUserAsync(string email)
     {
         using var scope = _factory.Services.CreateScope();
