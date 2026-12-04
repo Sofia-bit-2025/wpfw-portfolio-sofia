@@ -5,7 +5,7 @@ using PortfolioApi.Models;
 
 namespace PortfolioApi.Data;
 
-//het erft nu van identityUser ipv DbContext.
+// DbContext uitbreiden met ASP.NET Core Identity.
 public sealed class PortfolioDbContext
     : IdentityDbContext<IdentityUser>
 {
@@ -21,7 +21,7 @@ public sealed class PortfolioDbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        //standaard db-configuratie EF Core Identity.
+        // Standaardmodelconfiguratie van Identity toepassen.
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Project>(entity =>
