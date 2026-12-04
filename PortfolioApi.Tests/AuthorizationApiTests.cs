@@ -27,7 +27,7 @@ public sealed class AuthorizationApiTests
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Veiligheidscontrole
+        // Veiligheidscontrole.
         Assert.True(context.Database.IsInMemory());
 
         _client = factory.CreateClient(
@@ -60,6 +60,7 @@ public sealed class AuthorizationApiTests
         Assert.Equal(
             HttpStatusCode.Unauthorized,
             response.StatusCode);
+        Assert.Null(response.Headers.Location);
     }
 
     // Aangemeld als Gast 403
@@ -90,6 +91,7 @@ public sealed class AuthorizationApiTests
             Assert.Equal(
                 HttpStatusCode.Forbidden,
                 response.StatusCode);
+            Assert.Null(response.Headers.Location);
         }
         finally
         {
@@ -97,7 +99,7 @@ public sealed class AuthorizationApiTests
         }
     }
 
-    //  HTTP schrijfverzoek voorbereiden
+    // HTTP schrijfverzoek voorbereiden.
     private static HttpRequestMessage CreateWriteRequest(
         string method,
         string route)
@@ -135,7 +137,7 @@ public sealed class AuthorizationApiTests
         return request;
     }
 
-    //  registreren en aanmelden als Gast
+    // Registreren en aanmelden als Gast.
     private async Task RegisterAndLoginAsync(string email)
     {
         var registerRequest = new RegisterRequest
@@ -173,7 +175,7 @@ public sealed class AuthorizationApiTests
             loginResponse.StatusCode);
     }
 
-    // testgebruiker verwijderen
+    // Testgebruiker verwijderen.
     private async Task DeleteTestUserAsync(string email)
     {
         using var scope = _factory.Services.CreateScope();
