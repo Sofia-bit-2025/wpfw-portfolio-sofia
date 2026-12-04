@@ -16,14 +16,17 @@ public sealed class AuthController : ControllerBase
     // Identity-services.
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly ILogger<AuthController> _logger;
 
     // Constructor voor dependency injection van Identity-services.
     public AuthController(
         UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager)
+        SignInManager<IdentityUser> signInManager,
+        ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _logger = logger;
     }
 
     //aanmaken van een nieuw gebruikersaccount.
@@ -68,7 +71,19 @@ public sealed class AuthController : ControllerBase
         //mislukte roltoekenning
         if (!roleResult.Succeeded)
         {
-            await _userManager.DeleteAsync(user);
+            _logger.LogError(
+                "Gast-rol kon niet worden toegekend.");
+
+            // Onvolledig gebruikersaccount verwijderen.
+            var deleteResult = await _userManager.DeleteAsync(user);
+
+            // Resultaat van de verwijderactie controleren.
+            if (!deleteResult.Succeeded)
+            {
+                _logger.LogError(
+                    "Onvolledig gebruikersaccount kon niet worden verwijderd. Gebruikers-ID: {UserId}",
+                    user.Id);
+            }
 
             return Problem(
                 detail: "De gebruikersrol kon niet worden ingesteld.",
