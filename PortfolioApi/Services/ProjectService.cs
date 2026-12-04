@@ -44,17 +44,9 @@ public sealed class ProjectService : IProjectService
         CreateProjectRequest request,
         CancellationToken cancellationToken)
     {
-        var project = new Project
-        {
-            Titel = request.Titel.Trim(),
-            Beschrijving = request.Beschrijving.Trim(),
-            Categorie = request.Categorie.Trim(),
-            GitHubUrl = request.GitHubUrl.Trim(),
-            Datum = request.Datum!.Value,
-            Status = request.Status.Trim(),
-            Technologieen = CleanList(request.Technologieen),
-            TechnischeDetails = CleanList(request.TechnischeDetails)
-        };
+        var project = new Project();
+
+        ApplyRequest(project, request);
 
         _dbContext.Projects.Add(project);
 
@@ -69,23 +61,14 @@ public sealed class ProjectService : IProjectService
         CancellationToken cancellationToken)
     {
         var project = await _dbContext.Projects
-            .FirstOrDefaultAsync(
-                project => project.Id == id,
-                cancellationToken);
+            .FindAsync([id], cancellationToken);
 
         if (project is null)
         {
             return false;
         }
 
-        project.Titel = request.Titel.Trim();
-        project.Beschrijving = request.Beschrijving.Trim();
-        project.Categorie = request.Categorie.Trim();
-        project.GitHubUrl = request.GitHubUrl.Trim();
-        project.Datum = request.Datum!.Value;
-        project.Status = request.Status.Trim();
-        project.Technologieen = CleanList(request.Technologieen);
-        project.TechnischeDetails = CleanList(request.TechnischeDetails);
+        ApplyRequest(project, request);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -97,9 +80,7 @@ public sealed class ProjectService : IProjectService
         CancellationToken cancellationToken)
     {
         var project = await _dbContext.Projects
-            .FirstOrDefaultAsync(
-                project => project.Id == id,
-                cancellationToken);
+            .FindAsync([id], cancellationToken);
 
         if (project is null)
         {
@@ -111,6 +92,21 @@ public sealed class ProjectService : IProjectService
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return true;
+    }
+
+    // Requestgegevens toepassen op het project.
+    private static void ApplyRequest(
+        Project project,
+        ProjectRequestBase request)
+    {
+        project.Titel = request.Titel.Trim();
+        project.Beschrijving = request.Beschrijving.Trim();
+        project.Categorie = request.Categorie.Trim();
+        project.GitHubUrl = request.GitHubUrl.Trim();
+        project.Datum = request.Datum!.Value;
+        project.Status = request.Status.Trim();
+        project.Technologieen = CleanList(request.Technologieen);
+        project.TechnischeDetails = CleanList(request.TechnischeDetails);
     }
 
     private static ProjectResponse ToResponse(Project project) => new(
