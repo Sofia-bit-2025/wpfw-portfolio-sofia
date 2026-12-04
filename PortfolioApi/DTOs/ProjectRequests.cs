@@ -1,9 +1,8 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace PortfolioApi.DTOs;
 
-public sealed class UpdateProjectRequest : IValidatableObject
+public abstract class ProjectRequestBase : IValidatableObject
 {
     [Required]
     [StringLength(150, MinimumLength = 2)]
@@ -75,4 +74,12 @@ public sealed class UpdateProjectRequest : IValidatableObject
                 [nameof(Datum)]);
         }
     }
+}
+
+public sealed class CreateProjectRequest : ProjectRequestBase
+{
+}
+
+public sealed class UpdateProjectRequest : ProjectRequestBase
+{
 }
