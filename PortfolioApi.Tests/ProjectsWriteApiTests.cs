@@ -68,8 +68,12 @@ public sealed class ProjectsWriteApiTests
             };
 
             // Act POST
-            var createResponse = await _client.PostAsJsonAsync(
-                "/api/projects", createRequest);
+            var createResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/projects")
+                {
+                    Content = JsonContent.Create(createRequest)
+                });
 
             // Assert 201
             Assert.Equal(//controle van de statuscode
@@ -110,8 +114,12 @@ public sealed class ProjectsWriteApiTests
             };
 
             // Act PUT
-            var updateResponse = await _client.PutAsJsonAsync(
-                $"/api/projects/{created.Id}", updateRequest);
+            var updateResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Put, $"/api/projects/{created.Id}")
+                {
+                    Content = JsonContent.Create(updateRequest)
+                });
 
             // Assert204
             Assert.Equal(
@@ -131,8 +139,10 @@ public sealed class ProjectsWriteApiTests
                 updated.Beschrijving);
 
             // Act DELETE
-            var deleteResponse = await _client.DeleteAsync(
-                $"/api/projects/{created.Id}");
+            var deleteResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(
+                    HttpMethod.Delete, $"/api/projects/{created.Id}"));
 
             // Assert 204
             Assert.Equal(//controle van de database en de statuscode.
@@ -187,8 +197,12 @@ public sealed class ProjectsWriteApiTests
             };
 
             // Act POST
-            var response = await _client.PostAsJsonAsync(
-                "/api/projects", createRequest);
+            var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/projects")
+                {
+                    Content = JsonContent.Create(createRequest)
+                });
 
             // Assert 400
             Assert.Equal(
@@ -211,6 +225,68 @@ public sealed class ProjectsWriteApiTests
         }
     }
 
+    // Schrijfverzoek zonder geldig CSRF-token.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-token")]
+    public async Task CreateProject_InvalidCsrfToken_ReturnsBadRequest(
+        string? token)
+    {
+        // Arrange
+        var email = $"test-{Guid.NewGuid():N}@example.com";
+        var title = $"CsrfTest-{Guid.NewGuid():N}";
+
+        try
+        {
+            await RegisterAndLoginAsRoleAsync(email, "Editor");
+            await CsrfTestHelper.GetTokenAsync(_client);
+
+            var createRequest = new CreateProjectRequest
+            {
+                Titel = title,
+                Beschrijving = "Project voor CSRF-tests.",
+                Categorie = "ICT",
+                GitHubUrl = "https://github.com/example/test",
+                Datum = new DateOnly(2026, 11, 30),
+                Status = "In ontwikkeling",
+                Technologieen = ["C#", "SQL"],
+                TechnischeDetails = ["REST API"]
+            };
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post, "/api/projects")
+            {
+                Content = JsonContent.Create(createRequest)
+            };
+
+            if (token is not null)
+            {
+                request.Headers.Add("X-CSRF-TOKEN", token);
+            }
+
+            // Act
+            using var response = await _client.SendAsync(request);
+
+            // Assert
+            Assert.Equal(
+                HttpStatusCode.BadRequest,
+                response.StatusCode);
+
+            using var scope = _factory.Services.CreateScope();
+
+            var context = scope.ServiceProvider
+                .GetRequiredService<PortfolioDbContext>();
+
+            Assert.False(await context.Set<Project>()
+                .AnyAsync(p => p.Titel == title));
+        }
+        finally
+        {
+            // Cleanup
+            await CleanupAsync(email, title);
+        }
+    }
+
     // Registratie en roltoekenning
     private async Task RegisterAndLoginAsRoleAsync(
         string email,
@@ -222,8 +298,12 @@ public sealed class ProjectsWriteApiTests
             Password = _testPassword
         };
 
-        var registerResponse = await _client.PostAsJsonAsync(
-            "/api/auth/register", registerRequest);
+        var registerResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/register")
+                {
+                    Content = JsonContent.Create(registerRequest)
+                });
 
         Assert.Equal(
             HttpStatusCode.Created,
@@ -261,8 +341,12 @@ public sealed class ProjectsWriteApiTests
             Password = _testPassword
         };
 
-        var loginResponse = await _client.PostAsJsonAsync(
-            "/api/auth/login", loginRequest);
+        var loginResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(loginRequest)
+                });
 
         Assert.Equal(
             HttpStatusCode.OK,

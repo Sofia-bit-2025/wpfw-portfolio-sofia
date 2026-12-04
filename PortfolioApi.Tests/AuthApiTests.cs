@@ -56,8 +56,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
         try
         {
             // Act
-            var response = await _client.PostAsJsonAsync(
-                "/api/auth/register", request);
+            var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/register")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
             // Assert
             Assert.Equal(
@@ -95,8 +99,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
         };
 
         // Act
-        var response = await _client.PostAsJsonAsync(
-            "/api/auth/register", request);
+        var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/register")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
         // Assert
         Assert.Equal(
@@ -122,8 +130,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             };
 
             // Act
-            var response = await _client.PostAsJsonAsync(
-                "/api/auth/login", request);
+            var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
             // Assert
             Assert.Equal(
@@ -173,8 +185,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             };
 
             // Act
-            var response = await _client.PostAsJsonAsync(
-                "/api/auth/login", request);
+            var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
             // Assert
             Assert.Equal(
@@ -199,8 +215,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
         };
 
         // Act
-        var response = await _client.PostAsJsonAsync(
-            "/api/auth/login", request);
+        var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
         // Assert
         Assert.Equal(
@@ -225,32 +245,42 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
                 Password = TestPassword
             };
 
-            var loginResponse = await _client.PostAsJsonAsync(
-                "/api/auth/login", request);
+            var loginResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
             Assert.Equal(
                 HttpStatusCode.OK,
                 loginResponse.StatusCode);
 
             // Toegang voor Gast controleren.
-            var beforeLogout = await _client.DeleteAsync(
-                "/api/projects/1");
+            var beforeLogout = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(
+                    HttpMethod.Delete, "/api/projects/1"));
 
             Assert.Equal(
                 HttpStatusCode.Forbidden,
                 beforeLogout.StatusCode);
 
             // Act
-            var response = await _client.PostAsync(
-                "/api/auth/logout", null);
+            var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(
+                    HttpMethod.Post, "/api/auth/logout"));
 
             // Assert
             Assert.Equal(
                 HttpStatusCode.NoContent,
                 response.StatusCode);
 
-            var afterLogout = await _client.DeleteAsync(
-                "/api/projects/1");
+            var afterLogout = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(
+                    HttpMethod.Delete, "/api/projects/1"));
 
             Assert.Equal(
                 HttpStatusCode.Unauthorized,
@@ -279,8 +309,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
                 Password = TestPassword
             };
 
-            var loginResponse = await _client.PostAsJsonAsync(
-                "/api/auth/login", request);
+            var loginResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
             Assert.Equal(
                 HttpStatusCode.OK,
@@ -351,8 +385,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             };
 
             // Act
-            var response = await httpsClient.PostAsJsonAsync(
-                "/api/auth/login", request);
+            var response = await CsrfTestHelper.SendAsync(
+                httpsClient,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
             // Assert
             Assert.Equal(
@@ -423,8 +461,12 @@ public sealed class AuthApiTests : IClassFixture<PortfolioApiFactory>
             Password = TestPassword
         };
 
-        var response = await _client.PostAsJsonAsync(
-            "/api/auth/register", request);
+        var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/register")
+                {
+                    Content = JsonContent.Create(request)
+                });
 
         Assert.Equal(
             HttpStatusCode.Created,

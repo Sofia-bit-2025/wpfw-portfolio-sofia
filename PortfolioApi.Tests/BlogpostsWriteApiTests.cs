@@ -63,8 +63,12 @@ public sealed class BlogpostsWriteApiTests
             };
 
             // Act POST
-            var createResponse = await _client.PostAsJsonAsync(
-                "/api/blogposts", createRequest);
+            var createResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/blogposts")
+                {
+                    Content = JsonContent.Create(createRequest)
+                });
 
             // Assert 201
             Assert.Equal(
@@ -108,8 +112,12 @@ public sealed class BlogpostsWriteApiTests
             };
 
             // Act PUT
-            var updateResponse = await _client.PutAsJsonAsync(
-                $"/api/blogposts/{created.Id}", updateRequest);
+            var updateResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Put, $"/api/blogposts/{created.Id}")
+                {
+                    Content = JsonContent.Create(updateRequest)
+                });
 
             // Assert 204
             Assert.Equal(
@@ -129,8 +137,10 @@ public sealed class BlogpostsWriteApiTests
                 updated.Publicatiedatum);
 
             // Act DELETE
-            var deleteResponse = await _client.DeleteAsync(
-                $"/api/blogposts/{created.Id}");
+            var deleteResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(
+                    HttpMethod.Delete, $"/api/blogposts/{created.Id}"));
 
             // Assert 204
             Assert.Equal(
@@ -177,8 +187,12 @@ public sealed class BlogpostsWriteApiTests
             };
 
             // Act POST
-            var response = await _client.PostAsJsonAsync(
-                "/api/blogposts", createRequest);
+            var response = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/blogposts")
+                {
+                    Content = JsonContent.Create(createRequest)
+                });
 
             // Assert 400
             Assert.Equal(
@@ -212,8 +226,12 @@ public sealed class BlogpostsWriteApiTests
             Password = _testPassword
         };
 
-        var registerResponse = await _client.PostAsJsonAsync(
-            "/api/auth/register", registerRequest);
+        var registerResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/register")
+                {
+                    Content = JsonContent.Create(registerRequest)
+                });
 
         Assert.Equal(
             HttpStatusCode.Created,
@@ -251,8 +269,12 @@ public sealed class BlogpostsWriteApiTests
             Password = _testPassword
         };
 
-        var loginResponse = await _client.PostAsJsonAsync(
-            "/api/auth/login", loginRequest);
+        var loginResponse = await CsrfTestHelper.SendAsync(
+                _client,
+                new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+                {
+                    Content = JsonContent.Create(loginRequest)
+                });
 
         Assert.Equal(
             HttpStatusCode.OK,

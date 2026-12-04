@@ -54,7 +54,7 @@ public sealed class AuthorizationApiTests
         using var request = CreateWriteRequest(method, route);
 
         // Act
-        var response = await _client.SendAsync(request);
+        var response = await CsrfTestHelper.SendAsync(_client, request);
 
         // Assert
         Assert.Equal(
@@ -84,7 +84,7 @@ public sealed class AuthorizationApiTests
             using var request = CreateWriteRequest(method, route);
 
             // Act
-            var response = await _client.SendAsync(request);
+            var response = await CsrfTestHelper.SendAsync(_client, request);
 
             // Assert
             Assert.Equal(
@@ -144,8 +144,12 @@ public sealed class AuthorizationApiTests
             Password = TestPassword
         };
 
-        var registerResponse = await _client.PostAsJsonAsync(
-            "/api/auth/register", registerRequest);
+        var registerResponse = await CsrfTestHelper.SendAsync(
+            _client,
+            new HttpRequestMessage(HttpMethod.Post, "/api/auth/register")
+            {
+                Content = JsonContent.Create(registerRequest)
+            });
 
         Assert.Equal(
             HttpStatusCode.Created,
@@ -157,8 +161,12 @@ public sealed class AuthorizationApiTests
             Password = TestPassword
         };
 
-        var loginResponse = await _client.PostAsJsonAsync(
-            "/api/auth/login", loginRequest);
+        var loginResponse = await CsrfTestHelper.SendAsync(
+            _client,
+            new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+            {
+                Content = JsonContent.Create(loginRequest)
+            });
 
         Assert.Equal(
             HttpStatusCode.OK,
