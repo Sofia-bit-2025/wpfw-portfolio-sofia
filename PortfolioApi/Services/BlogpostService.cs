@@ -44,12 +44,9 @@ public sealed class BlogpostService : IBlogpostService
         CreateBlogpostRequest request,
         CancellationToken cancellationToken)
     {
-        var blogpost = new Blogpost
-        {
-            Titel = request.Titel.Trim(),
-            Inhoud = request.Inhoud.Trim(),
-            Publicatiedatum = request.Publicatiedatum!.Value
-        };
+        var blogpost = new Blogpost();
+
+        ApplyRequest(blogpost, request);
 
         _dbContext.Blogposts.Add(blogpost);
 
@@ -64,18 +61,14 @@ public sealed class BlogpostService : IBlogpostService
         CancellationToken cancellationToken)
     {
         var blogpost = await _dbContext.Blogposts
-            .FirstOrDefaultAsync(
-                blogpost => blogpost.Id == id,
-                cancellationToken);
+            .FindAsync([id], cancellationToken);
 
         if (blogpost is null)
         {
             return false;
         }
 
-        blogpost.Titel = request.Titel.Trim();
-        blogpost.Inhoud = request.Inhoud.Trim();
-        blogpost.Publicatiedatum = request.Publicatiedatum!.Value;
+        ApplyRequest(blogpost, request);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -87,9 +80,7 @@ public sealed class BlogpostService : IBlogpostService
         CancellationToken cancellationToken)
     {
         var blogpost = await _dbContext.Blogposts
-            .FirstOrDefaultAsync(
-                blogpost => blogpost.Id == id,
-                cancellationToken);
+            .FindAsync([id], cancellationToken);
 
         if (blogpost is null)
         {
@@ -101,6 +92,16 @@ public sealed class BlogpostService : IBlogpostService
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return true;
+    }
+
+    // Requestgegevens toepassen op de blogpost.
+    private static void ApplyRequest(
+        Blogpost blogpost,
+        BlogpostRequestBase request)
+    {
+        blogpost.Titel = request.Titel.Trim();
+        blogpost.Inhoud = request.Inhoud.Trim();
+        blogpost.Publicatiedatum = request.Publicatiedatum!.Value;
     }
 
     private static BlogpostResponse ToResponse(Blogpost blogpost) => new(
