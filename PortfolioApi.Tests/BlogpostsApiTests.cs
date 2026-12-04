@@ -20,7 +20,7 @@ public sealed class BlogpostsApiTests : IClassFixture<PortfolioApiFactory>
         _client = factory.CreateClient();
     }
 
-    // Test 1 publieke GET-route
+    // Publieke GET route testen.
     [Fact]
     public async Task GetBlogposts_WithoutLogin_ReturnsOk()
     {
@@ -44,7 +44,7 @@ public sealed class BlogpostsApiTests : IClassFixture<PortfolioApiFactory>
         var context = scope.ServiceProvider
             .GetRequiredService<PortfolioDbContext>();
 
-        // Veiligheidscontrole
+        // Veiligheidscontrole.
         Assert.True(context.Database.IsInMemory());
 
         var blogpost = new Blogpost
