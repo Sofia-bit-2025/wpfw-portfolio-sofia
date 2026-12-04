@@ -1,109 +1,244 @@
-# Portfolio API — WPFW Opdracht 3
+# Portfolio API – WPFW
 
-## Beschrijving
+## 1. Beschrijving
 
-Voor WPFW opdracht 3 heb ik een backend gemaakt voor mijn portfolio. Ik gebruik ASP.NET Core Web API (.NET 10), EF Core en SQL Server.
+ASP.NET Core Web API voor het beheren van projecten en
+blogposts binnen een persoonlijke portfolioapplicatie.
 
-Met de API kan ik projecten en blogposts toevoegen, ophalen, aanpassen en verwijderen ->CRUD .
+De API ondersteunt CRUD, authenticatie, rolgebaseerde
+autorisatie en permanente opslag in SQL Server.
 
-## Technologieën
+## 2. Technologieën
 
 - C# / .NET 10
 - ASP.NET Core Web API
-- Entity Framework Core 10
+- Entity Framework Core 10.0.12
+- ASP.NET Core Identity 10.0.12
 - SQL Server
-- Swagger UI
 - Docker Desktop
+- Swashbuckle.AspNetCore 10.3.1 (Swagger UI)
+- xUnit 2.9.3
+- EF Core InMemory 10.0.12
+- ASP.NET Core MVC Testing 10.0.12
 
-## Architectuur
+## 3. Architectuur
 
-Mijn API heeft een paar lagen:
+| Onderdeel          | Verantwoordelijkheid                         |
+| ------------------ | -------------------------------------------- |
+| Controllers        | HTTP-verzoeken en responses verwerken        |
+| Services           | Applicatielogica en databasebewerkingen      |
+| Models             | Database-entiteiten definiëren               |
+| DTOs               | API-contracten en invoervalidatie            |
+| Data               | DbContext, modelconfiguratie en role seeding |
+| Migrations         | Databaseschema beheren                       |
+| Program.cs         | Dependency injection en middleware           |
+| PortfolioApi.Tests | Geautomatiseerde integratietests             |
 
-- **Controllers:** krijgen HTTP-verzoeken en sturen antwoorden terug.
-- **Services:** doen de logica en de database-acties.
-- **Data:** `PortfolioDbContext` regelt de toegang tot SQL Server via EF Core.
-- **Models:** bevatten de entiteiten `Project` en `Blogpost`.
-- **DTOs:** bepalen welke gegevens binnenkomen en welke teruggaan.
+## 4. API-endpoints
 
-In `Program.cs` koppel ik de services via dependency injection.
+### Projecten
 
-## API-endpoints
-
-### Projects
-
-| Methode | Endpoint             | Functie                |
-| ------- | -------------------- | ---------------------- |
-| GET     | `/api/projects`      | Alle projecten ophalen |
-| GET     | `/api/projects/{id}` | Eén project ophalen    |
-| POST    | `/api/projects`      | Project toevoegen      |
-| PUT     | `/api/projects/{id}` | Project aanpassen      |
-| DELETE  | `/api/projects/{id}` | Project verwijderen    |
+| Methode | Endpoint           | Toegang       |
+| ------- | ------------------ | ------------- |
+| GET     | /api/projects      | Iedereen      |
+| GET     | /api/projects/{id} | Iedereen      |
+| POST    | /api/projects      | Editor, Admin |
+| PUT     | /api/projects/{id} | Editor, Admin |
+| DELETE  | /api/projects/{id} | Editor, Admin |
 
 ### Blogposts
 
-| Methode | Endpoint              | Functie                |
-| ------- | --------------------- | ---------------------- |
-| GET     | `/api/blogposts`      | Alle blogposts ophalen |
-| GET     | `/api/blogposts/{id}` | Eén blogpost ophalen   |
-| POST    | `/api/blogposts`      | Blogpost toevoegen     |
-| PUT     | `/api/blogposts/{id}` | Blogpost aanpassen     |
-| DELETE  | `/api/blogposts/{id}` | Blogpost verwijderen   |
+| Methode | Endpoint            | Toegang       |
+| ------- | ------------------- | ------------- |
+| GET     | /api/blogposts      | Iedereen      |
+| GET     | /api/blogposts/{id} | Iedereen      |
+| POST    | /api/blogposts      | Editor, Admin |
+| PUT     | /api/blogposts/{id} | Editor, Admin |
+| DELETE  | /api/blogposts/{id} | Editor, Admin |
 
-## Benodigdheden
+### Authenticatie en beveiliging
+
+| Methode | Endpoint           | Functie                             |
+| ------- | ------------------ | ----------------------------------- |
+| POST    | /api/auth/register | Account registreren                 |
+| POST    | /api/auth/login    | Aanmelden                           |
+| POST    | /api/auth/logout   | Afmelden                            |
+| GET     | /api/auth/me       | Huidige gebruiker en rollen ophalen |
+| GET     | /api/security/csrf | CSRF-token ophalen                  |
+
+## 5. Authenticatie en autorisatie
+
+ASP.NET Core Identity beheert accounts, wachtwoorden,
+rollen en authenticatiecookies.
+
+| Rol    | Rechten                                   |
+| ------ | ----------------------------------------- |
+| Gast   | Projecten en blogposts lezen              |
+| Editor | Lezen, toevoegen, wijzigen en verwijderen |
+| Admin  | Lezen, toevoegen, wijzigen en verwijderen |
+
+Nieuwe gebruikers krijgen automatisch de rol Gast.
+
+Schrijfacties voor projecten en blogposts zijn beveiligd
+met rolgebaseerde autorisatie.
+
+### HTTP-statuscodes
+
+- 200: verzoek geslaagd.
+- 201: resource aangemaakt.
+- 204: verzoek geslaagd zonder responsebody.
+- 400: ongeldige invoer of CSRF-validatie mislukt.
+- 401: niet aangemeld of ongeldige inloggegevens.
+- 403: onvoldoende rechten.
+- 404: resource niet gevonden.
+- 500: interne serverfout.
+
+## 6. Beveiliging
+
+### Cookies
+
+- HttpOnly ingeschakeld.
+- SameSite ingesteld op Lax voor authenticatiecookies.
+- Secure cookies verplicht in Production.
+
+### CSRF
+
+Schrijfverzoeken worden centraal gecontroleerd met
+AutoValidateAntiforgeryTokenAttribute.
+
+Haal vóór een POST-, PUT- of DELETE-verzoek een
+requesttoken op via:
+
+    GET /api/security/csrf
+
+Stuur het token mee in de header:
+
+    X-CSRF-TOKEN
+
+De bijbehorende antiforgery-cookie moet eveneens worden
+meegestuurd.
+
+Haal na een wijziging van de authenticatiestatus
+een nieuw token op.
+
+### Configuratie
+
+Wachtwoorden en connection strings worden niet
+opgeslagen in de Git-repository.
+
+## 7. Database
+
+De reguliere applicatie gebruikt SQL Server via Docker.
+
+- Container: wpfw-portfolio-sql
+- Host: 127.0.0.1
+- Hostpoort: 1434
+- Database: PortfolioDatabase
+
+De connection string wordt lokaal ingesteld via
+.NET User Secrets:
+
+    ConnectionStrings:PortfolioDatabase
+
+### Migraties
+
+- InitialCreate
+- AddIdentity
+
+EF Core beheert de tabellen voor projecten, blogposts
+en ASP.NET Core Identity.
+
+## 8. Lokaal starten
+
+Voer de commando's uit vanuit de hoofdmap van
+de repository.
+
+Benodigdheden:
 
 - .NET 10 SDK
-- Docker Desktop met SQL Server
-- EF Core CLI (`dotnet-ef` versie 10)
+- Docker Desktop
+- Geconfigureerde SQL Server-container
+- EF Core CLI versie 10
+- Geldige lokale connection string
 
-## Database instellen
+### Database starten
 
-Ik gebruik SQL Server via Docker op `127.0.0.1,1434`.
+    docker start wpfw-portfolio-sql
 
-De connectionstring staat lokaal in .NET User Secrets onder:
+### Packages herstellen
 
-`ConnectionStrings:PortfolioDatabase`
+    dotnet restore PortfolioApi/PortfolioApi.csproj
 
-Zet je eigen connectionstring met je eigen inloggegevens. Wachtwoorden horen niet op GitHub.
+### Migraties toepassen
 
-Ga in de terminal naar `PortfolioApi` en voer uit:
+    dotnet ef database update --project PortfolioApi --startup-project PortfolioApi
 
-```bash
-dotnet restore
-dotnet ef database update
-```
+### Backend starten
 
-EF Core voert de migratie `InitialCreate` uit en maakt de tabellen `Projects` en `Blogposts` aan.
+    dotnet run --project PortfolioApi
 
-## API starten
+Lokaal API-adres:
 
-Ga naar de map `PortfolioApi` en typ:
+    http://localhost:5180
 
-```bash
-dotnet run
-```
+Swagger UI in Development:
 
-De API draait lokaal op:
+    http://localhost:5180/swagger
 
-`http://localhost:5180`
+## 9. Testen
 
-Open Swagger op:
+Het afzonderlijke testproject gebruikt xUnit,
+WebApplicationFactory en EF Core InMemory.
 
-`http://localhost:5180/swagger`
+Iedere testfactory gebruikt een unieke tijdelijke
+InMemory-database.
 
-De poort kan per configuratie anders zijn.
+Er is geen afzonderlijke permanente SQL Server-testdatabase.
 
-## API testen
+### Alle tests uitvoeren
 
-Ik test de endpoints via Swagger in deze volgorde:
+    dotnet test PortfolioApi.Tests/PortfolioApi.Tests.csproj --verbosity minimal
 
-1. **POST:** gegevens toevoegen.
-2. **GET:** gegevens ophalen.
-3. **PUT + GET:** gegevens aanpassen en controleren.
-4. **Herstart + GET:** controleren of de gegevens blijven staan.
-5. **DELETE + GET:** verwijderen en kijken of er `404 Not Found` verschijnt.
+### Geteste onderdelen
 
-## GitHub
+- Publieke GET-endpoints.
+- Registratie en login.
+- Logout en gebruikerssessie.
+- Rolgebaseerde autorisatie.
+- CRUD voor projecten en blogposts.
+- CSRF-tokenvalidatie.
+- Cookieconfiguratie.
+- Registratiefoutafhandeling.
+- InMemory-databaseprovider.
 
-Mijn code en commitgeschiedenis staan op:
+Laatst gecontroleerd resultaat: 43 geslaagde tests,
+0 mislukte tests en 0 overgeslagen tests.
+
+## 10. Technische aandachtspunten
+
+- InMemory test geen volledige SQL Server-specifieke
+  databasefunctionaliteit.
+- Lijstqueries bevatten nog geen pagination.
+- Gelijktijdige wijzigingen hebben geen expliciete
+  concurrencybeveiliging.
+- Mislukte accountverwijderingen worden gelogd,
+  maar niet automatisch hersteld.
+- Gedeeltelijke foutafhandeling van GitHub-verzoeken
+  wordt meegenomen bij de React-uitwerking.
+- Productie-HTTPS en deployment moeten nog worden
+  gevalideerd.
+
+## 11. Verdere ontwikkeling
+
+Opdracht 5:
+React-frontend, componenten, routing, API-integratie,
+CRUD-formulieren en authenticatie.
+
+Opdracht 6:
+Containerisatie, CI/CD en deployment.
+
+Deze onderdelen zijn nog niet gerealiseerd.
+
+## 12. GitHub
 
 https://github.com/Sofia-bit-2025/wpfw-portfolio-sofia.git
