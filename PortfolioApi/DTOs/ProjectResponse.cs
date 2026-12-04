@@ -10,5 +10,3 @@ public sealed record ProjectResponse(
     string Status,
     IReadOnlyList<string> Technologieen,
     IReadOnlyList<string> TechnischeDetails);
-
-
