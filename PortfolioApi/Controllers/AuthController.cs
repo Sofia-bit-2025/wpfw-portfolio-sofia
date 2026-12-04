@@ -29,15 +29,15 @@ public sealed class AuthController : ControllerBase
         _logger = logger;
     }
 
-    //aanmaken van een nieuw gebruikersaccount.
+    // Nieuw gebruikersaccount aanmaken.
     [HttpPost("register")]
     public async Task<IActionResult> Register(
         [FromBody] RegisterRequest request)
     {
-        //email klaarzetten
+        // E-mailadres voorbereiden.
         var email = request.Email.Trim();
 
-      //IdentityUser object
+      // Identity-gebruiker aanmaken.
         var user = new IdentityUser
         {
             UserName = email,
@@ -46,12 +46,12 @@ public sealed class AuthController : ControllerBase
 
 
 
-        //gebruikersaccount opslaan
+        // Gebruikersaccount opslaan.
         var createResult = await _userManager.CreateAsync(
             user,request.Password);
 
 
-        //Registratiefouten afhandelen
+        // Registratiefouten afhandelen.
         if (!createResult.Succeeded)
         {
             foreach (var error in createResult.Errors)
@@ -63,12 +63,12 @@ public sealed class AuthController : ControllerBase
         }
 
 
-        //De Gast rol
+        // Standaardrol Gast toekennen.
         var roleResult = await _userManager.AddToRoleAsync(
             user,GuestRole);
 
 
-        //mislukte roltoekenning
+        // Mislukte roltoekenning afhandelen.
         if (!roleResult.Succeeded)
         {
             _logger.LogError(
@@ -91,31 +91,31 @@ public sealed class AuthController : ControllerBase
         }
 
 
-        //geslaagde registratie
+        // Registratie bevestigen.
         return StatusCode(
             StatusCodes.Status201Created,
             new { message = "Registratie geslaagd." });
     }
 
 
-    //Aanmelden 
+    // Gebruiker aanmelden.
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request)
     {
-        //bestaande gebruiker zoeken
+        // Bestaande gebruiker zoeken.
         var email = request.Email.Trim();//Het emailadres voorbereiden
         var user = await _userManager.FindByEmailAsync(email);
 
 
-        //user controle
+        // Controleren of de gebruiker bestaat.
         if (user is null)
         {
             return InvalidLogin();
         }
 
 
-        //wachtwoord controleren en aanmelden
+        // Wachtwoord controleren en aanmelden.
         var signInResult = await _signInManager.PasswordSignInAsync(
             user,
             request.Password,
@@ -124,7 +124,7 @@ public sealed class AuthController : ControllerBase
 
 
 
-        //aanmeldresultaat controle
+        // Aanmeldresultaat controleren.
         if (!signInResult.Succeeded)
         {
             return InvalidLogin();
@@ -132,7 +132,7 @@ public sealed class AuthController : ControllerBase
 
 
 
-        //Geslaagde login
+        // Geslaagde aanmelding bevestigen.
         return Ok(new { message = "Login geslaagd." });
     }
 
