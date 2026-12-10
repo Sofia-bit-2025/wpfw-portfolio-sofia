@@ -11,7 +11,7 @@ public static class IdentitySeeder
         var roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole>>();
 
-        // Benodigde rollen definiëren.
+        // rollen definiëren.
         string[] roles = ["Gast", "Editor", "Admin"];
 
         // Controleren of rollen al bestaan.
