@@ -45,13 +45,42 @@ public sealed class BlogpostsApiTests
     public async Task GetBlogposts_WithoutLogin_ReturnsOk()
     {
         // Arrange
-        const string route = "/api/blogposts";
+        using var scope = _factory.Services.CreateScope();
 
-        // Act
-        var response = await _client.GetAsync(route);
+        var context = scope.ServiceProvider
+            .GetRequiredService<PortfolioDbContext>();
 
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var blogpost = new Blogpost
+        {
+            Titel = "Testblogpost collectie",
+            Inhoud = "Blogpost voor integratietesten.",
+            Publicatiedatum = new DateOnly(2026, 11, 30)
+        };
+
+        context.Blogposts.Add(blogpost);
+        await context.SaveChangesAsync();
+
+        try
+        {
+            // Act
+            using var response = await _client.GetAsync("/api/blogposts");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var blogposts = await response.Content
+                .ReadFromJsonAsync<List<BlogpostResponse>>();
+
+            Assert.NotNull(blogposts);
+            Assert.Contains(blogposts, b =>
+                b.Id == blogpost.Id && b.Titel == blogpost.Titel);
+        }
+        finally
+        {
+            // Cleanup
+            context.Blogposts.Remove(blogpost);
+            await context.SaveChangesAsync();
+        }
     }
 
     // Test 2 bestaande blogpost ophalen
