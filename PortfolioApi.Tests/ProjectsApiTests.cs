@@ -45,13 +45,44 @@ public sealed class ProjectsApiTests
     public async Task GetProjects_WithoutLogin_ReturnsOk()
     {
         // Arrange
-        const string route = "/api/projects";
+        using var scope = _factory.Services.CreateScope();
 
-        // Act
-        var response = await _client.GetAsync(route);
+        var context = scope.ServiceProvider
+            .GetRequiredService<PortfolioDbContext>();
 
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var project = new Project
+        {
+            Titel = "Testproject collectie",
+            Beschrijving = "Project voor integratietesten.",
+            Categorie = "ICT",
+            GitHubUrl = "https://github.com/example/test",
+            Datum = new DateOnly(2026, 11, 30)
+        };
+
+        context.Projects.Add(project);
+        await context.SaveChangesAsync();
+
+        try
+        {
+            // Act
+            using var response = await _client.GetAsync("/api/projects");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var projects = await response.Content
+                .ReadFromJsonAsync<List<ProjectResponse>>();
+
+            Assert.NotNull(projects);
+            Assert.Contains(projects, p =>
+                p.Id == project.Id && p.Titel == project.Titel);
+        }
+        finally
+        {
+            // Cleanup
+            context.Projects.Remove(project);
+            await context.SaveChangesAsync();
+        }
     }
 
     // Database isolatie controleren.
