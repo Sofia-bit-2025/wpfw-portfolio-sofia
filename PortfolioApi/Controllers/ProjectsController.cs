@@ -46,7 +46,7 @@ public sealed class ProjectsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Editor,Admin")]
+    [Authorize(Policy = "CanEditContent")]
     [ProducesResponseType(
         typeof(ProjectResponse),
         StatusCodes.Status201Created)]
@@ -66,7 +66,7 @@ public sealed class ProjectsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Editor,Admin")]
+    [Authorize(Policy = "CanEditContent")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -84,7 +84,7 @@ public sealed class ProjectsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Editor,Admin")]
+    [Authorize(Policy = "CanEditContent")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(
