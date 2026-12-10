@@ -5,7 +5,7 @@ using PortfolioApi.Models;
 
 namespace PortfolioApi.Data;
 
-// DbContext uitbreiden met ASP.NET Core Identity.
+// DbContext uitgebreid met ASP.NET Core identity.
 public sealed class PortfolioDbContext
     : IdentityDbContext<IdentityUser>
 {
@@ -21,7 +21,7 @@ public sealed class PortfolioDbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Standaardmodelconfiguratie van Identity toepassen.
+        // Standaardmodelconfiguratie van Identity.
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Project>(entity =>
