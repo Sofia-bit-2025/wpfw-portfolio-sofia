@@ -6,7 +6,7 @@ using PortfolioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers met centrale CSRF validatie configureren.
+// Controllers met centrale CSRF validatie.
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(
@@ -70,7 +70,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-// Antiforgery configureren.
+// Antiforgery
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -79,7 +79,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = securePolicy;
 });
 
-// Autorisatie configureren.
+// Autorisatie
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IProjectService, ProjectService>();
@@ -99,13 +99,13 @@ else
 
 app.UseRouting();
 
-// Authenticatie en autorisatie toepassen.
+// Authenticatie en autorisatie.
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-// Benodigde Identity rollen initialiseren.
+// Identity rollen initialiseren.
 await IdentitySeeder.SeedRolesAsync(app.Services);
 
 app.Run();
