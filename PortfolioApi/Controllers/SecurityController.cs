@@ -9,13 +9,13 @@ public sealed class SecurityController : ControllerBase
 {
     private readonly IAntiforgery _antiforgery;
 
-    // Constructor voor dependency injection.
+    // Constructor voor DI.
     public SecurityController(IAntiforgery antiforgery)
     {
         _antiforgery = antiforgery;
     }
 
-    // CSRF-token genereren en teruggeven.
+    // CSRF token genereren en teruggeven.
     [HttpGet("csrf")]
     public IActionResult GetCsrfToken()
     {
