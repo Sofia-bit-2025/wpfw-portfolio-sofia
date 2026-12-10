@@ -18,7 +18,7 @@ public sealed class AuthController : ControllerBase
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly ILogger<AuthController> _logger;
 
-    // Constructor voor dependency injection van Identity services.
+    // Constructor voor dependency injection van identity services.
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
@@ -34,7 +34,7 @@ public sealed class AuthController : ControllerBase
     public async Task<IActionResult> Register(
         [FromBody] RegisterRequest request)
     {
-        // E-mailadres voorbereiden.
+        // E mailadres voorbereiden.
         var email = request.Email.Trim();
 
         // Identity gebruiker aanmaken.
