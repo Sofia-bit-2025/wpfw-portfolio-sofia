@@ -64,6 +64,39 @@ Bezoeker en Gast kunnen alleen lezen.
 Editor en Admin kunnen ook toevoegen, wijzigen en verwijderen.
 Nieuwe accounts krijgen automatisch de rol Gast.
 
+### Lokale roltoekenning
+
+Registreer eerst een gebruiker via de applicatie.
+
+Open lokaal SQL Server:
+
+```bash
+docker exec -it wpfw-portfolio-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -d PortfolioDatabase
+```
+
+Vervang het voorbeeldadres door de gebruikersnaam van het
+geregistreerde account. Kies Editor of Admin.
+
+```sql
+INSERT INTO AspNetUserRoles (UserId, RoleId)
+SELECT u.Id, r.Id
+FROM AspNetUsers u
+CROSS JOIN AspNetRoles r
+WHERE u.NormalizedUserName = N'NIEUW@EXAMPLE.COM'
+  AND r.Name = N'Editor'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM AspNetUserRoles ur
+      WHERE ur.UserId = u.Id
+        AND ur.RoleId = r.Id
+  );
+GO
+```
+
+Log daarna uit en opnieuw in om de actuele rol te gebruiken.
+Publieke registratie geeft nooit Editor of Admin.
+
+
 ## 5. Waar vind je de code?
 
 **Frontend**
