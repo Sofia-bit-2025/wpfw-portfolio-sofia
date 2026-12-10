@@ -80,7 +80,9 @@ builder.Services.AddAntiforgery(options =>
 });
 
 // Autorisatie
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CanEditContent", policy =>
+        policy.RequireRole("Editor", "Admin"));
 
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>();
