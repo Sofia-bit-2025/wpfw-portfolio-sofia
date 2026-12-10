@@ -1,0 +1,42 @@
+name: Portfolio CI en CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TEST_PROJECT: PortfolioApi.Tests/PortfolioApi.Tests.csproj
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Backendtests
+        run: dotnet test "$TEST_PROJECT" -c Release
+
+      - name: React-build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
