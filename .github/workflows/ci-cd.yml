@@ -40,3 +40,93 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  # Publiceer beide images als de controles geslaagd zijn.
+  publish:
+    needs: verify
+    if: vars.ENABLE_AZURE_DEPLOYMENT == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: azure
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Azure-login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Registry-login
+        run: az acr login --name "${{ vars.ACR_NAME }}"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: API-image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: PortfolioApi/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ vars.ACR_LOGIN_SERVER }}/portfolio-api:${{ github.sha }}
+
+      - name: Web-image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: frontend/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ vars.ACR_LOGIN_SERVER }}/portfolio-web:${{ github.sha }}
+
+  # Werk de bestaande Container Apps bij.
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: azure
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+      API_APP: ${{ vars.API_APP }}
+      WEB_APP: ${{ vars.WEB_APP }}
+
+    steps:
+      - name: Azure-login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: API deployen
+        run: |
+          az containerapp update \
+            -g "$RESOURCE_GROUP" \
+            -n "$API_APP" \
+            --image "$ACR_LOGIN_SERVER/portfolio-api:$GITHUB_SHA"
+
+      - name: Frontend deployen
+        run: |
+          az containerapp update \
+            -g "$RESOURCE_GROUP" \
+            -n "$WEB_APP" \
+            --image "$ACR_LOGIN_SERVER/portfolio-web:$GITHUB_SHA"
+
+      - name: Website tonen
+        run: |
+          WEB_HOST=$(az containerapp show \
+            -g "$RESOURCE_GROUP" \
+            -n "$WEB_APP" \
+            --query properties.configuration.ingress.fqdn \
+            -o tsv)
+
+          printf 'Website: https://%s\n' "$WEB_HOST" >> "$GITHUB_STEP_SUMMARY"
