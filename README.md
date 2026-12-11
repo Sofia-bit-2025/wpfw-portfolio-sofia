@@ -1,17 +1,18 @@
 # Portfolio – WPFW
 
-Persoonlijke portfolio met React, ASP.NET Core, EF Core en SQL Server. Projecten en blogposts bekijken en beheren op basis van gebruikersrollen.
+Mijn portfolio met React, ASP.NET Core, EF Core en SQL Server. Projecten en blogposts bekijken en beheren op basis van rollen.
 
 ## 1. Lokaal starten
 
-Start Docker Desktop en voer uit vanuit de projecthoofdmap:
+Start Docker Desktop en voer uit:
 
 ```bash
 docker compose up -d
 ```
 
-- Website: http://localhost:8080
-- API: http://localhost:8080/api/projects
+Website: http://localhost:8080
+
+API: http://localhost:8080/api/projects
 
 Stoppen:
 
@@ -19,26 +20,35 @@ Stoppen:
 docker compose down
 ```
 
-Data blijft behouden in het volume `portfolio-data`. Gebruik geen `down -v`.
+Data blijft bewaard in `portfolio-data`. Gebruik geen `docker compose down -v`.
 
 ## 2. Database
 
 Beide verbindingen staan in DBeaver.
 
-| Instelling | Lokaal | Azure |
-|---|---|---|
-| Verbinding | PortfolioDatabase | PortfolioDatabase-Azure |
-| Host | localhost | wpfw-portfolio-sql-sofia.database.windows.net |
-| Poort | 1436 | 1433 |
-| Database | PortfolioDatabase | PortfolioDatabase |
-| User | sa | portfolioadmin |
-| Wachtwoord | `.env` | Wachtwoorden-app |
+**Lokaal – PortfolioDatabase**
 
-Lokale en online gegevens staan los van elkaar.
+- Host: `localhost`
+- Poort: `1436`
+- Database: `PortfolioDatabase`
+- User: `sa`
+- Wachtwoord: `.env`
+
+**Azure – PortfolioDatabase-Azure**
+
+- Host: `wpfw-portfolio-sql-sofia.database.windows.net`
+- Poort: `1433`
+- Database: `PortfolioDatabase`
+- User: `portfolioadmin`
+- Wachtwoord: Wachtwoorden-app
+
+Beide databases staan los van elkaar.
 
 ## 3. Eerste installatie
 
-Maak een `.env` aan op basis van `.env.example` en stel een wachtwoord in. Behoud een bestaande `.env`.
+Maak een `.env` aan op basis van `.env.example` en stel een sterk wachtwoord in. Behoud een bestaande `.env`.
+
+Database starten:
 
 ```bash
 docker compose up -d --wait db
@@ -65,35 +75,29 @@ docker compose up -d --build
 Website:
 https://portfolio-web.whitemoss-a9872470.germanywestcentral.azurecontainerapps.io/
 
-| Resource | Naam |
-|---|---|
-| Resource Group | rg-wpfw-portfolio |
-| Container Registry | wpfwportfoliosofia |
-| Environment | portfolio-env-standard |
-| Frontend | portfolio-web |
-| Backend | portfolio-api |
-| SQL Server | wpfw-portfolio-sql-sofia |
-| Database | PortfolioDatabase |
-| Regio | Germany West Central |
+Resources:
+
+- Resource Group: `rg-wpfw-portfolio`
+- Registry: `wpfwportfoliosofia`
+- Environment: `portfolio-env-standard`
+- Frontend: `portfolio-web`
+- Backend: `portfolio-api`
+- SQL Server: `wpfw-portfolio-sql-sofia`
+- Database: `PortfolioDatabase`
+- Regio: Germany West Central
 
 Frontend publiek via HTTPS, backend intern bereikbaar. Nginx stuurt `/api` door naar de backend.
 
-Registrytoegang via Managed Identity en `AcrPull`. De connectionstring staat in Azure Secrets.
+Registrytoegang via Managed Identity en `AcrPull`. Connectionstring in Azure Secrets.
 
 HTTPS-herkenning via `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
 
 ## 5. Rollen
 
-| Rol | Rechten |
-|---|---|
-| Bezoeker | Lezen |
-| Gast | Lezen |
-| Editor | CRUD |
-| Admin | CRUD |
+- Bezoeker en Gast: alleen lezen.
+- Editor en Admin: volledige CRUD.
 
-Nieuwe accounts krijgen automatisch de rol Gast. Beheerrollen worden handmatig toegekend via `AspNetUserRoles`.
-
-Na een rolwijziging opnieuw inloggen.
+Nieuwe gebruikers krijgen automatisch Gast. Beheerrollen worden handmatig toegekend via `AspNetUserRoles`. Daarna opnieuw inloggen.
 
 ## 6. Projectstructuur
 
@@ -102,26 +106,26 @@ Na een rolwijziging opnieuw inloggen.
 - `App.jsx` – routing en navigatie.
 - `pages/` – pagina's en CRUD.
 - `components/` – kaarten en formulieren.
-- `api/` – API-communicatie.
+- `api/` – API-verzoeken.
 - `auth/` – authenticatie en rollen.
 
 **Backend – `PortfolioApi/`**
 
 - `Controllers/` – endpoints en autorisatie.
 - `Services/` – applicatielogica.
-- `DTOs/` – API-contracten en validatie.
+- `DTOs/` – gegevensoverdracht en validatie.
 - `Data/` – DbContext en seeding.
-- `Migrations/` – databasestructuur.
+- `Migrations/` – databaseschema.
 - `Program.cs` – configuratie en middleware.
 
 **Infrastructuur**
 
-- `compose.yaml` – lokale containers en volume.
+- `compose.yaml` – containers en volume.
 - `PortfolioApi/Dockerfile` – backend-image.
 - `frontend/Dockerfile` – frontend-image.
 - `frontend/nginx/default.conf.template` – reverse proxy en SPA-fallback.
 - `.env.example` – voorbeeldconfiguratie.
-- `.github/workflows/ci-cd.yml` – CI/CD.
+- `.github/workflows/ci-cd.yml` – pipeline.
 
 ## 7. Testen
 
@@ -146,15 +150,23 @@ Backendtests gebruiken EF Core InMemory.
 
 - Identity-cookies: HttpOnly en SameSite Lax.
 - Antiforgery-cookie: SameSite Strict.
-- SecurePolicy: lokaal SameAsRequest, productie Always.
+- SecurePolicy: lokaal SameAsRequest, online Always.
 - API-client: `credentials: "include"` en `X-CSRF-TOKEN`.
-- Wachtwoorden en secrets blijven buiten Git.
-- `.env` wordt niet gecommit.
+- Wachtwoorden, secrets en `.env` blijven buiten Git.
 
-Data Protection-sleutels zijn niet persistent. Na containervervanging kan opnieuw inloggen nodig zijn.
+Na containervervanging kan opnieuw inloggen nodig zijn. Data Protection-sleutels zijn niet persistent.
 
 ## 9. CI/CD
 
-GitHub Actions voert automatisch backendtests en de React-build uit.
+Bij een push naar `main` start GitHub Actions automatisch:
 
-Automatische imagepublicatie en Azure deployment volgen nog.
+- `verify` – testen en React-build.
+- `publish` – images bouwen en pushen naar ACR.
+- `deploy` – nieuwe versie op Azure zetten.
+
+Azure-login via OIDC. Image-tags op basis van de commit-SHA.
+
+Eerste deployment: `b17a6d3`.
+
+Tweede deployment: `1911478`.
+
