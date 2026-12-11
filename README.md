@@ -1,148 +1,160 @@
 # Portfolio – WPFW
 
-Een persoonlijke portfolioapplicatie met React, ASP.NET Core en SQL Server.
-Bezoekers kunnen projecten en blogposts bekijken; Editor en Admin kunnen deze beheren.
+Persoonlijke portfolio met React, ASP.NET Core, EF Core en SQL Server. Projecten en blogposts bekijken en beheren op basis van gebruikersrollen.
 
-## 1. Database starten
+## 1. Lokaal starten
 
-Start Docker Desktop en de bestaande SQL Server-container:
-
-```bash
-docker start wpfw-portfolio-sql
-```
-
-- Server: localhost,1434
-- Database: PortfolioDatabase
-- Connection string: `ConnectionStrings:PortfolioDatabase` via .NET User Secrets.
-
-Bij de eerste installatie, na het configureren van de connection string:
+Start Docker Desktop en voer uit vanuit de projecthoofdmap:
 
 ```bash
-dotnet ef database update --project PortfolioApi
+docker compose up -d
 ```
 
-Gebruik de bestaande migraties.
+- Website: http://localhost:8080
+- API: http://localhost:8080/api/projects
 
-## 2. Backend starten
-
-Open een terminal in de solutionmap:
+Stoppen:
 
 ```bash
-dotnet restore
-dotnet run --project PortfolioApi --launch-profile http
+docker compose down
 ```
 
-API: http://localhost:5180/api/projects
+Data blijft behouden in het volume `portfolio-data`. Gebruik geen `down -v`.
 
-Swagger: http://localhost:5180/swagger
+## 2. Database
 
-## 3. Frontend starten
+Beide verbindingen staan in DBeaver.
 
-Open een tweede terminal in de solutionmap:
+| Instelling | Lokaal | Azure |
+|---|---|---|
+| Verbinding | PortfolioDatabase | PortfolioDatabase-Azure |
+| Host | localhost | wpfw-portfolio-sql-sofia.database.windows.net |
+| Poort | 1436 | 1433 |
+| Database | PortfolioDatabase | PortfolioDatabase |
+| User | sa | portfolioadmin |
+| Wachtwoord | `.env` | Wachtwoorden-app |
+
+Lokale en online gegevens staan los van elkaar.
+
+## 3. Eerste installatie
+
+Maak een `.env` aan op basis van `.env.example` en stel een wachtwoord in. Behoud een bestaande `.env`.
 
 ```bash
-cd frontend
-npm ci
-npm run dev
+docker compose up -d --wait db
 ```
 
-Open http://localhost:5173.
-
-Laat beide terminals open. Bij volgende starts is `npm run dev` voldoende als de dependencies niet zijn gewijzigd.
-
-## 4. Applicatie verkennen
-
-Bestaande lokale testaccounts:
-
-- `admin@example.com` – Admin
-- `editor@example.com` – Editor
-- `gast@test.com` – Gast
-
-Gebruik de lokaal ingestelde testwachtwoorden.
-
-Bezoeker en Gast kunnen alleen lezen.
-Editor en Admin kunnen ook toevoegen, wijzigen en verwijderen.
-Nieuwe accounts krijgen automatisch de rol Gast.
-
-### Lokale roltoekenning
-
-Registreer eerst een gebruiker via de applicatie.
-
-Open lokaal SQL Server:
+Migraties uitvoeren:
 
 ```bash
-docker exec -it wpfw-portfolio-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -d PortfolioDatabase
+(
+  source .env
+  export ConnectionStrings__PortfolioDatabase="Server=localhost,1436;Database=PortfolioDatabase;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+  dotnet ef database update --project PortfolioApi
+)
 ```
 
-Vervang het voorbeeldadres door de gebruikersnaam van het
-geregistreerde account. Kies Editor of Admin.
-
-```sql
-INSERT INTO AspNetUserRoles (UserId, RoleId)
-SELECT u.Id, r.Id
-FROM AspNetUsers u
-CROSS JOIN AspNetRoles r
-WHERE u.NormalizedUserName = N'NIEUW@EXAMPLE.COM'
-  AND r.Name = N'Editor'
-  AND NOT EXISTS (
-      SELECT 1
-      FROM AspNetUserRoles ur
-      WHERE ur.UserId = u.Id
-        AND ur.RoleId = r.Id
-  );
-GO
-```
-
-Log daarna uit en opnieuw in om de actuele rol te gebruiken.
-Publieke registratie geeft nooit Editor of Admin.
-
-
-## 5. Waar vind je de code?
-
-**Frontend**
-
-- `frontend/src/App.jsx` – routing en navigatie.
-- `frontend/src/pages/` – pagina's en CRUD acties.
-- `frontend/src/components/` – kaarten en formulieren.
-- `frontend/src/api/` – API-functies en gedeelde HTTP-client.
-- `frontend/src/auth/AuthContext.jsx` – gebruiker en rollen.
-
-**Backend**
-
-- `PortfolioApi/Controllers/` – endpoints en autorisatie.
-- `PortfolioApi/Services/` – applicatielogica.
-- `PortfolioApi/DTOs/` – API-contracten en validatie.
-- `PortfolioApi/Data/` – databasecontext en seeding.
-- `PortfolioApi/Program.cs` – configuratie en middleware.
-
-## 6. Testen
-
-Vanuit de solutionmap:
+Applicatie bouwen en starten:
 
 ```bash
-dotnet test wpfw-portfolio-sofia.slnx
+docker compose up -d --build
+```
+
+## 4. Azure
+
+Website:
+https://portfolio-web.whitemoss-a9872470.germanywestcentral.azurecontainerapps.io/
+
+| Resource | Naam |
+|---|---|
+| Resource Group | rg-wpfw-portfolio |
+| Container Registry | wpfwportfoliosofia |
+| Environment | portfolio-env-standard |
+| Frontend | portfolio-web |
+| Backend | portfolio-api |
+| SQL Server | wpfw-portfolio-sql-sofia |
+| Database | PortfolioDatabase |
+| Regio | Germany West Central |
+
+Frontend publiek via HTTPS, backend intern bereikbaar. Nginx stuurt `/api` door naar de backend.
+
+Registrytoegang via Managed Identity en `AcrPull`. De connectionstring staat in Azure Secrets.
+
+HTTPS-herkenning via `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+
+## 5. Rollen
+
+| Rol | Rechten |
+|---|---|
+| Bezoeker | Lezen |
+| Gast | Lezen |
+| Editor | CRUD |
+| Admin | CRUD |
+
+Nieuwe accounts krijgen automatisch de rol Gast. Beheerrollen worden handmatig toegekend via `AspNetUserRoles`.
+
+Na een rolwijziging opnieuw inloggen.
+
+## 6. Projectstructuur
+
+**Frontend – `frontend/src/`**
+
+- `App.jsx` – routing en navigatie.
+- `pages/` – pagina's en CRUD.
+- `components/` – kaarten en formulieren.
+- `api/` – API-communicatie.
+- `auth/` – authenticatie en rollen.
+
+**Backend – `PortfolioApi/`**
+
+- `Controllers/` – endpoints en autorisatie.
+- `Services/` – applicatielogica.
+- `DTOs/` – API-contracten en validatie.
+- `Data/` – DbContext en seeding.
+- `Migrations/` – databasestructuur.
+- `Program.cs` – configuratie en middleware.
+
+**Infrastructuur**
+
+- `compose.yaml` – lokale containers en volume.
+- `PortfolioApi/Dockerfile` – backend-image.
+- `frontend/Dockerfile` – frontend-image.
+- `frontend/nginx/default.conf.template` – reverse proxy en SPA-fallback.
+- `.env.example` – voorbeeldconfiguratie.
+- `.github/workflows/ci-cd.yml` – CI/CD.
+
+## 7. Testen
+
+Backend:
+
+```bash
+dotnet test PortfolioApi.Tests/PortfolioApi.Tests.csproj -c Release
 ```
 
 Frontend:
 
 ```bash
 cd frontend
+npm ci
 npm run lint
 npm run build
 ```
 
-De backendtests gebruiken EF Core InMemory.
+Backendtests gebruiken EF Core InMemory.
 
-## 7. Lokaal versus productie
+## 8. Beveiliging
 
-De Vite-proxy stuurt lokaal `/api` door naar ASP.NET Core.
+- Identity-cookies: HttpOnly en SameSite Lax.
+- Antiforgery-cookie: SameSite Strict.
+- SecurePolicy: lokaal SameAsRequest, productie Always.
+- API-client: `credentials: "include"` en `X-CSRF-TOKEN`.
+- Wachtwoorden en secrets blijven buiten Git.
+- `.env` wordt niet gecommit.
 
-Identity gebruikt HttpOnly-cookies met SameSite Lax.
-De antiforgery-cookie gebruikt SameSite Strict.
-SecurePolicy is lokaal SameAsRequest en in productie Always.
+Data Protection-sleutels zijn niet persistent. Na containervervanging kan opnieuw inloggen nodig zijn.
 
-De API-client stuurt cookies mee via `credentials: "include"`
-en gebruikt `X-CSRF-TOKEN` bij schrijfverzoeken.
+## 9. CI/CD
 
-Bij deployment moeten HTTPS, cookies, CSRF en de reverse proxy
-worden gecontroleerd. Wachtwoorden blijven buiten Git.
+GitHub Actions voert automatisch backendtests en de React-build uit.
+
+Automatische imagepublicatie en Azure deployment volgen nog.
