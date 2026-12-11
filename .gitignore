@@ -3,3 +3,6 @@
 **/bin/
 **/obj/
 PortfolioApi/settings.json
+.env
+.env.*
+!.env.example
