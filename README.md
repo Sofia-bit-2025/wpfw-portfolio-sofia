@@ -169,4 +169,3 @@ Azure-login via OIDC. Image-tags op basis van de commit-SHA.
 Eerste deployment: `b17a6d3`.
 
 Tweede deployment: `1911478`.
-
