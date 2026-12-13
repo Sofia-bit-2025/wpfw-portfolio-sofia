@@ -42,20 +42,32 @@ export default function App() {
 
           <nav aria-label="Hoofdnavigatie">
             <ul className="nav-list">
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/projects">Projecten</Link></li>
-              <li><Link to="/blogposts">Blog</Link></li>
+              <li>
+                <Link to="/">Home</Link>
+              </li>
+              <li>
+                <Link to="/projects">Projecten</Link>
+              </li>
+              <li>
+                <Link to="/blogposts">Blog</Link>
+              </li>
 
               {!loading && !user && (
                 <>
-                  <li><Link to="/login">Inloggen</Link></li>
-                  <li><Link to="/register">Registreren</Link></li>
+                  <li>
+                    <Link to="/login">Inloggen</Link>
+                  </li>
+                  <li>
+                    <Link to="/register">Registreren</Link>
+                  </li>
                 </>
               )}
 
               {!loading && user && (
                 <>
-                  <li>{user.email} ({user.roles.join(", ")})</li>
+                  <li>
+                    {user.email} ({user.roles.join(", ")})
+                  </li>
                   <li>
                     <button
                       type="button"
@@ -91,7 +103,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <p className="site-footer__text">
-            Sofia — Software Engineering | Portfolio
+            Sofia — Software Engineering | Portfolio op Azure
           </p>
         </div>
       </footer>
