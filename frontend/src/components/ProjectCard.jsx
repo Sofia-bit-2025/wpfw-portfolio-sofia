@@ -11,25 +11,36 @@ export default function ProjectCard({
       <p>Categorie: {project.categorie}</p>
       <p>Status: {project.status}</p>
 
-      <Link to={`/projects/${project.id}`}>
-        Bekijk project
-      </Link>
+      <div className="card__actions">
+        <Link
+          className="card__link"
+          to={`/projects/${project.id}`}
+        >
+          Bekijk project
+        </Link>
 
-      {canEdit && (
-        <>
-          <button type="button"
-            onClick={() => onEdit(project)}
-            disabled={busy}>
-            Wijzigen
-          </button>
+        {canEdit && (
+          <div className="card__management">
+            <button
+              className="card__link card__link--neutral"
+              type="button"
+              onClick={() => onEdit(project)}
+              disabled={busy}
+            >
+              Wijzigen
+            </button>
 
-          <button type="button"
-            onClick={() => onDelete(project)}
-            disabled={busy}>
-            Verwijderen
-          </button>
-        </>
-      )}
+            <button
+              className="card__link card__link--danger"
+              type="button"
+              onClick={() => onDelete(project)}
+              disabled={busy}
+            >
+              Verwijderen
+            </button>
+          </div>
+        )}
+      </div>
     </li>
   );
 }
