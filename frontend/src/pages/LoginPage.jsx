@@ -30,7 +30,7 @@ export default function LoginPage() {
 
   return (
     <section className="section">
-      <div className="container">
+      <div className="container auth-container">
         <h1>Inloggen</h1>
 
         {location.state?.message && (
@@ -39,10 +39,11 @@ export default function LoginPage() {
 
         {error && <p role="alert">{error}</p>}
 
-        <form className="card" onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="email">E-mailadres</label>
+        <form className="form" onSubmit={handleSubmit}>
+          <div className="form__field">
+            <label className="form__label" htmlFor="email">E-mailadres</label>
             <input
+              className="form__input"
               id="email"
               type="email"
               autoComplete="email"
@@ -52,9 +53,10 @@ export default function LoginPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="password">Wachtwoord</label>
+          <div className="form__field">
+            <label className="form__label" htmlFor="password">Wachtwoord</label>
             <input
+              className="form__input"
               id="password"
               type="password"
               autoComplete="current-password"
@@ -64,7 +66,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <button type="submit" disabled={busy || loading}>
+          <button className="form__button" type="submit" disabled={busy || loading}>
             {busy ? "Bezig met inloggen..." : "Inloggen"}
           </button>
 
