@@ -1,60 +1,25 @@
 # Portfolio – WPFW
 
-Mijn portfolio met React, ASP.NET Core, EF Core en SQL Server. Projecten en blogposts bekijken en beheren op basis van rollen.
+Mijn persoonlijke portfolio met React, ASP.NET Core, EF Core en SQL Server. Projecten en blogposts bekijken en beheren op basis van rollen.
 
-## 1. Lokaal starten
+## Benodigdheden
 
-Start Docker Desktop en voer uit:
+- [Node.js 22](https://nodejs.org/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- EF Core tools: `dotnet tool install --global dotnet-ef --version 10.0.12`
 
-```bash
-docker compose up -d
-```
+## Eerste installatie
 
-Website: http://localhost:8080
+Start Docker Desktop. Maak een `.env` aan op basis van `.env.example` en vul een sterk wachtwoord in bij `MSSQL_SA_PASSWORD`. Behoud een bestaande `.env`.
 
-API: http://localhost:8080/api/projects
-
-Stoppen:
-
-```bash
-docker compose down
-```
-
-Data blijft bewaard in `portfolio-data`. Gebruik geen `docker compose down -v`.
-
-## 2. Database
-
-Beide verbindingen staan in DBeaver.
-
-**Lokaal – PortfolioDatabase**
-
-- Host: `localhost`
-- Poort: `1436`
-- Database: `PortfolioDatabase`
-- User: `sa`
-- Wachtwoord: `.env`
-
-**Azure – PortfolioDatabase-Azure**
-
-- Host: `wpfw-portfolio-sql-sofia.database.windows.net`
-- Poort: `1433`
-- Database: `PortfolioDatabase`
-- User: `portfolioadmin`
-- Wachtwoord: Wachtwoorden-app
-
-Beide databases staan los van elkaar.
-
-## 3. Eerste installatie
-
-Maak een `.env` aan op basis van `.env.example` en stel een sterk wachtwoord in. Behoud een bestaande `.env`.
-
-Database starten:
+## Lokale database starten
 
 ```bash
 docker compose up -d --wait db
 ```
 
-Migraties uitvoeren:
+## Tabellen aanmaken (eenmalig en na nieuwe migraties)
 
 ```bash
 (
@@ -64,78 +29,39 @@ Migraties uitvoeren:
 )
 ```
 
-Applicatie bouwen en starten:
+## Backend en frontend starten
 
 ```bash
 docker compose up -d --build
 ```
 
-## 4. Azure
+Website: http://localhost:8080
 
-Website:
-https://portfolio-web.whitemoss-a9872470.germanywestcentral.azurecontainerapps.io/
+API: http://localhost:8080/api/projects
 
-Resources:
+Stoppen kan met `docker compose down`. De gegevens blijven bewaard in `portfolio-data`. Gebruik geen `docker compose down -v`.
 
-- Resource Group: `rg-wpfw-portfolio`
-- Registry: `wpfwportfoliosofia`
-- Environment: `portfolio-env-standard`
-- Frontend: `portfolio-web`
-- Backend: `portfolio-api`
-- SQL Server: `wpfw-portfolio-sql-sofia`
-- Database: `PortfolioDatabase`
-- Regio: Germany West Central
+## Database
 
-Frontend publiek via HTTPS, backend intern bereikbaar. Nginx stuurt `/api` door naar de backend.
+Lokaal draait SQL Server op `localhost:1436` met database `PortfolioDatabase`, gebruiker `sa` en het wachtwoord uit `.env`.
 
-Registrytoegang via Managed Identity en `AcrPull`. Connectionstring in Azure Secrets.
+Azure gebruikt een aparte SQL database. Ik ontwikkel en test lokaal en beheer mijn portfolio inhoud online.
 
-HTTPS-herkenning via `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+## Rollen
 
-## 5. Rollen
+Bezoeker en Gast kunnen alleen lezen. Editor en Admin hebben CRUD rechten.
 
-- Bezoeker en Gast: alleen lezen.
-- Editor en Admin: volledige CRUD.
+Nieuwe gebruikers krijgen automatisch de rol Gast. Beheerrollen worden handmatig toegekend via `AspNetUserRoles`. Log daarna opnieuw in.
 
-Nieuwe gebruikers krijgen automatisch Gast. Beheerrollen worden handmatig toegekend via `AspNetUserRoles`. Daarna opnieuw inloggen.
+## Testen
 
-## 6. Projectstructuur
-
-**Frontend – `frontend/src/`**
-
-- `App.jsx` – routing en navigatie.
-- `pages/` – pagina's en CRUD.
-- `components/` – kaarten en formulieren.
-- `api/` – API-verzoeken.
-- `auth/` – authenticatie en rollen.
-
-**Backend – `PortfolioApi/`**
-
-- `Controllers/` – endpoints en autorisatie.
-- `Services/` – applicatielogica.
-- `DTOs/` – gegevensoverdracht en validatie.
-- `Data/` – DbContext en seeding.
-- `Migrations/` – databaseschema.
-- `Program.cs` – configuratie en middleware.
-
-**Infrastructuur**
-
-- `compose.yaml` – containers en volume.
-- `PortfolioApi/Dockerfile` – backend-image.
-- `frontend/Dockerfile` – frontend-image.
-- `frontend/nginx/default.conf.template` – reverse proxy en SPA-fallback.
-- `.env.example` – voorbeeldconfiguratie.
-- `.github/workflows/ci-cd.yml` – pipeline.
-
-## 7. Testen
-
-Backend:
+Backend (EF Core InMemory):
 
 ```bash
 dotnet test PortfolioApi.Tests/PortfolioApi.Tests.csproj -c Release
 ```
 
-Frontend:
+Frontend (vanuit de projectmap):
 
 ```bash
 cd frontend
@@ -144,28 +70,20 @@ npm run lint
 npm run build
 ```
 
-Backendtests gebruiken EF Core InMemory.
+## Beveiliging
 
-## 8. Beveiliging
+Authenticatie via Identity cookies, rolgebaseerde autorisatie en CSRF bescherming. Wachtwoorden, secrets en `.env` blijven buiten Git.
 
-- Identity-cookies: HttpOnly en SameSite Lax.
-- Antiforgery-cookie: SameSite Strict.
-- SecurePolicy: lokaal SameAsRequest, online Always.
-- API-client: `credentials: "include"` en `X-CSRF-TOKEN`.
-- Wachtwoorden, secrets en `.env` blijven buiten Git.
+Na containervervanging kan opnieuw inloggen nodig zijn.
 
-Na containervervanging kan opnieuw inloggen nodig zijn. Data Protection-sleutels zijn niet persistent.
+## CI/CD en Azure
 
-## 9. CI/CD
+Bij een push naar `main` start `verify`. Na geslaagde controles volgen `publish` en `deploy` als `ENABLE_AZURE_DEPLOYMENT` op `true` staat.
 
-Bij een push naar `main` start GitHub Actions automatisch:
+Docker images worden gepubliceerd naar Azure Container Registry en uitgerold naar Azure Container Apps. Nginx stuurt `/api` door naar de interne backend.
 
-- `verify` – testen en React-build.
-- `publish` – images bouwen en pushen naar ACR.
-- `deploy` – nieuwe versie op Azure zetten.
+Databasegegevens blijven behouden. Migraties en synchronisatie van databasegegevens gebeuren niet automatisch via CI/CD.
 
-Azure-login via OIDC. Image-tags op basis van de commit-SHA.
+## Online portfolio
 
-Eerste deployment: `b17a6d3`.
-
-Tweede deployment: `1911478`.
+https://portfolio-web.whitemoss-a9872470.germanywestcentral.azurecontainerapps.io/
