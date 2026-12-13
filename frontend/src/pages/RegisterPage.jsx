@@ -31,15 +31,16 @@ export default function RegisterPage() {
 
   return (
     <section className="section">
-      <div className="container">
+      <div className="container auth-container">
         <h1>Registreren</h1>
 
         {error && <p role="alert">{error}</p>}
 
-        <form className="card" onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="email">E-mailadres</label>
+        <form className="form" onSubmit={handleSubmit}>
+          <div className="form__field">
+            <label className="form__label" htmlFor="email">E-mailadres</label>
             <input
+              className="form__input"
               id="email"
               type="email"
               autoComplete="email"
@@ -49,9 +50,10 @@ export default function RegisterPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="password">Wachtwoord</label>
+          <div className="form__field">
+            <label className="form__label" htmlFor="password">Wachtwoord</label>
             <input
+              className="form__input"
               id="password"
               type="password"
               autoComplete="new-password"
@@ -61,7 +63,7 @@ export default function RegisterPage() {
             />
           </div>
 
-          <button type="submit" disabled={busy}>
+          <button className="form__button" type="submit" disabled={busy}>
             {busy ? "Bezig met registreren..." : "Registreren"}
           </button>
 
