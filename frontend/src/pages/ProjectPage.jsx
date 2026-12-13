@@ -49,25 +49,51 @@ export default function ProjectPage() {
 
   return (
     <section className="section">
-      <div className="container">
-        <h1>{project.titel}</h1>
+      <div className="container detail-page">
+        <Link to="/projects">← Terug naar projecten</Link>
 
-        <p>{project.beschrijving}</p>
-        <p>Categorie: {project.categorie}</p>
-        <p>Datum: {project.datum}</p>
-        <p>Status: {project.status}</p>
+        <article className="detail-panel">
+          <header className="detail-header">
+            <h1>{project.titel}</h1>
 
-        <h2>Technologieën</h2>
-        <p>{project.technologieen.join(", ")}</p>
+            <div className="detail-meta">
+              <p>{project.categorie}</p>
+              <p>{project.datum}</p>
+              <p className="status">{project.status}</p>
+            </div>
+          </header>
 
-        <h2>Technische details</h2>
-        <p>{project.technischeDetails.join(", ")}</p>
+          <p className="detail-copy">{project.beschrijving}</p>
 
-        <p>
-          <a href={project.gitHubUrl}>GitHub repository</a>
-        </p>
+          <section>
+            <h2>Technologieën</h2>
 
-        <Link to="/projects">Terug naar projecten</Link>
+            <ul className="tag-list">
+              {project.technologieen.map((technology, index) => (
+                <li className="tag" key={index}>{technology}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h2>Technische details</h2>
+
+            <ul className="detail-list">
+              {project.technischeDetails.map((detail, index) => (
+                <li key={index}>{detail}</li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="detail-actions">
+            <a
+              className="card__link card__link--primary"
+              href={project.gitHubUrl}
+            >
+              GitHub repository
+            </a>
+          </div>
+        </article>
       </div>
     </section>
   );
