@@ -99,7 +99,7 @@ export default function ProjectsPage() {
         <h1>Projecten</h1>
 
         {canEdit && (
-          <button type="button"
+          <button className="card__link card__link--primary page-create" type="button"
             onClick={() => setEditing(null)}
             disabled={busy || status === "loading"}>
             Nieuw project
