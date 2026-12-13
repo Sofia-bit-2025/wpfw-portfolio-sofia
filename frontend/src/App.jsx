@@ -70,6 +70,7 @@ export default function App() {
                   </li>
                   <li>
                     <button
+                      className="card__link card__link--neutral"
                       type="button"
                       onClick={handleLogout}
                       disabled={busy}
