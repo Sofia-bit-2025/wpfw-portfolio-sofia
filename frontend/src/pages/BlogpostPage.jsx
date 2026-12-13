@@ -49,12 +49,20 @@ export default function BlogpostPage() {
 
   return (
     <section className="section">
-      <div className="container">
-        <h1>{blogpost.titel}</h1>
-        <p>Publicatiedatum: {blogpost.publicatiedatum}</p>
-        <p>{blogpost.inhoud}</p>
+      <div className="container detail-page">
+        <Link to="/blogposts">← Terug naar blogposts</Link>
 
-        <Link to="/blogposts">Terug naar blogposts</Link>
+        <article className="detail-panel">
+          <header className="detail-header">
+            <h1>{blogpost.titel}</h1>
+
+            <p className="detail-meta">
+              Publicatiedatum: {blogpost.publicatiedatum}
+            </p>
+          </header>
+
+          <p className="detail-copy">{blogpost.inhoud}</p>
+        </article>
       </div>
     </section>
   );
