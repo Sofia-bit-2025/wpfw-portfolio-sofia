@@ -9,25 +9,36 @@ export default function BlogpostCard({
 
       <p>Publicatiedatum: {blogpost.publicatiedatum}</p>
 
-      <Link to={`/blogposts/${blogpost.id}`}>
-        Lees blogpost
-      </Link>
+      <div className="card__actions">
+        <Link
+          className="card__link"
+          to={`/blogposts/${blogpost.id}`}
+        >
+          Lees blogpost
+        </Link>
 
-      {canEdit && (
-        <>
-          <button type="button"
-            onClick={() => onEdit(blogpost)}
-            disabled={busy}>
-            Wijzigen
-          </button>
+        {canEdit && (
+          <div className="card__management">
+            <button
+              className="card__link card__link--neutral"
+              type="button"
+              onClick={() => onEdit(blogpost)}
+              disabled={busy}
+            >
+              Wijzigen
+            </button>
 
-          <button type="button"
-            onClick={() => onDelete(blogpost)}
-            disabled={busy}>
-            Verwijderen
-          </button>
-        </>
-      )}
+            <button
+              className="card__link card__link--danger"
+              type="button"
+              onClick={() => onDelete(blogpost)}
+              disabled={busy}
+            >
+              Verwijderen
+            </button>
+          </div>
+        )}
+      </div>
     </li>
   );
 }
