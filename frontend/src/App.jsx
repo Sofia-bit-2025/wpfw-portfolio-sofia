@@ -104,7 +104,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <p className="site-footer__text">
-            Sofia — Software Engineering | Portfolio op Azure
+            Sofia — Software Engineering | Portfolio
           </p>
         </div>
       </footer>
